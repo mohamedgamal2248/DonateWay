@@ -43,7 +43,7 @@ export function Reveal({ children, className = "", delay = 0, as: Tag = "div" }:
 // A light confetti burst made of CSS-animated dots (no library).
 export function Confetti() {
   if (reduced()) return null;
-  const colors = ["#68418c", "#8a5cc2", "#c9a8ee", "#e9d9ff"];
+  const colors = ["#0f766e", "#0b7a96", "#8fd3dc", "#d9f3f0"];
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {Array.from({ length: 28 }).map((_, i) => (

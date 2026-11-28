@@ -37,8 +37,8 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
   ctx.textAlign = "center";
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#68418c");
-  bg.addColorStop(1, "#43275f");
+  bg.addColorStop(0, "#0f766e");
+  bg.addColorStop(1, "#0a4f4a");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W - 100, 120, 0, W - 100, 120, 600);
@@ -49,9 +49,9 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = font(96, 800);
-  ctx.fillText("DonateWay.", W / 2, 170);
+  ctx.fillText("DonateWay", W / 2, 170);
 
-  ctx.fillStyle = "#d9c6ee";
+  ctx.fillStyle = "#c7e7e4";
   ctx.font = font(44, 600);
   ctx.fillText(spec.kicker, W / 2, 330);
 
@@ -75,7 +75,7 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
   }
   y += 30;
   ctx.font = font(42, 600);
-  ctx.fillStyle = "#d9c6ee";
+  ctx.fillStyle = "#c7e7e4";
   for (const r of (spec.rows ?? []).slice(0, 3)) {
     ctx.fillText(r, W / 2, y);
     y += 66;
