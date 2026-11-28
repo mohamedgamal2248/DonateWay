@@ -394,6 +394,8 @@ const ar = {
   weekly_failed: "العملية ما اكتملتش. جرّب تاني.",
   weekly_pending: "العملية لسه بتتأكد على الشبكة. حدّث الصفحة بعد دقيقة.",
   weekly_fund_general: "الصدقة العامة",
+  weekly_address_needed: "اكتب عنوان محفظتك (G…) الأول.",
+  weekly_address_help: "بيظهر في محفظة Pi على Testnet ← استقبال. بتكتبه مرة واحدة وبيتحفظ.",
 };
 
 type Dict = typeof ar;
@@ -791,6 +793,8 @@ const en: Dict = {
   weekly_failed: "The operation did not complete. Try again.",
   weekly_pending: "The network is still confirming. Refresh in a minute.",
   weekly_fund_general: "General giving",
+  weekly_address_needed: "Enter your wallet address (G…) first.",
+  weekly_address_help: "Find it in your Pi wallet on Testnet under Receive. You enter it once and it is saved.",
 };
 
 export type Lang = "ar" | "en";

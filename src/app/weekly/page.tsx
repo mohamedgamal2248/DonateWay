@@ -9,6 +9,8 @@ import { ownAddress, periodsFor, subApi, subscriptionFor, waitForTx } from "@/li
 type Plan = { id: string; service_id: string; amount: number; period_secs: number; label: string | null; campaign_id: string | null };
 type Mine = { id: string; plan_id: string; sub_id: string; auto_renew: boolean; status: "active" | "cancelled" | "ended"; last_end_ts: number };
 
+const ADDRESS = /^G[A-Z2-7]{55}$/;
+
 // Weekly giving: one on-chain Pi subscription per plan. The app records each charged week as a normal donation.
 export default function WeeklyPage() {
   const { t, lang } = useLang();
@@ -38,15 +40,20 @@ export default function WeeklyPage() {
       .catch(() => undefined);
   }, [api, user]);
 
+  // Pi does not hand over the wallet address, so it is typed once and kept for next time.
+  function saveAddress() {
+    if (user && ADDRESS.test(address)) api("/api/me/wallet", { method: "POST", body: JSON.stringify({ address }) }).catch(() => undefined);
+  }
+
   const date = (ts: number) => (ts ? new Date(ts * 1000).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
   async function subscribe(plan: Plan) {
     setMsg(null);
     setBusy(plan.id);
     try {
-      if (!user) await signIn();
       const addr = address.trim();
-      if (!/^G[A-Z2-7]{55}$/.test(addr)) throw new Error("address");
+      if (!ADDRESS.test(addr)) return setMsg({ ok: false, text: t("weekly_address_needed") });
+      if (!user) await signIn();
       const sub = subApi();
       const submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
       setMsg({ ok: true, text: t("weekly_working") });
@@ -100,7 +107,8 @@ export default function WeeklyPage() {
       <section className="space-y-3">
         <label className="block text-sm">
           <span className="mb-1 block text-muted">{t("weekly_address")}</span>
-          <input className="input num" dir="ltr" value={address} onChange={(e) => setAddress(e.target.value.trim())} placeholder="G…" />
+          <input className="input num" dir="ltr" value={address} onChange={(e) => setAddress(e.target.value.trim())} onBlur={saveAddress} placeholder="G…" />
+          <span className="mt-1 block text-xs text-muted">{t("weekly_address_help")}</span>
         </label>
         {plans.length === 0 && <p className="card p-6 text-center text-muted">{t("weekly_none")}</p>}
         {plans.map((p) => (
