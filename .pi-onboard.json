@@ -1,0 +1,15 @@
+{
+  "app_id": "6aff615d7276d4ffebd8f24a",
+  "name": "Sanad",
+  "host_network": "mainnet",
+  "developers_url": "https://developers.minepi.com/devconsole/my-apps/6aff615d7276d4ffebd8f24a",
+  "staging": {
+    "app_id": "6aff36e86c4b388e69ff318f",
+    "name": "Sanad Staging",
+    "host_network": "testnet",
+    "frontend_url": "https://sanad-pi-staging.vercel.app",
+    "sandbox_url": "https://sandbox.minepi.com/mobile-app-ui/app/sanad-staging-d4pe",
+    "developers_url": "https://developers.minepi.com/devconsole/my-apps/6aff36e86c4b388e69ff318f"
+  },
+  "previous_app_id_without_wallet": "6aff280fde3c2a9486627dea"
+}
