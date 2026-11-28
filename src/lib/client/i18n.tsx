@@ -394,6 +394,7 @@ const ar = {
   weekly_failed: "العملية ما اكتملتش. جرّب تاني.",
   weekly_pending: "العملية لسه بتتأكد على الشبكة. حدّث الصفحة بعد دقيقة.",
   weekly_fund_general: "الصدقة العامة",
+  weekly_retry: "الشبكة كانت مزدحمة، بنعيد المحاولة ({n}/3)… أكّد من المحفظة تاني.",
   weekly_address_needed: "اكتب عنوان محفظتك (G…) الأول.",
   weekly_address_help: "بيظهر في محفظة Pi على Testnet ← استقبال. بتكتبه مرة واحدة وبيتحفظ.",
 };
@@ -793,6 +794,7 @@ const en: Dict = {
   weekly_failed: "The operation did not complete. Try again.",
   weekly_pending: "The network is still confirming. Refresh in a minute.",
   weekly_fund_general: "General giving",
+  weekly_retry: "The network was busy, retrying ({n}/3)… confirm in your wallet again.",
   weekly_address_needed: "Enter your wallet address (G…) first.",
   weekly_address_help: "Find it in your Pi wallet on Testnet under Receive. You enter it once and it is saved.",
 };

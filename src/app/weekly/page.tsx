@@ -55,9 +55,16 @@ export default function WeeklyPage() {
       if (!ADDRESS.test(addr)) return setMsg({ ok: false, text: t("weekly_address_needed") });
       if (!user) await signIn();
       const sub = subApi();
-      const submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
+      // The subscription contract is shared by every app on Testnet. When another subscription lands between Pi's
+      // simulation and the ledger, the transaction traps (footprint mismatch) and nothing is charged: just try again.
+      let submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
       setMsg({ ok: true, text: t("weekly_working") });
-      const status = await waitForTx(submitted.hash);
+      let status = await waitForTx(submitted.hash);
+      for (let attempt = 2; attempt <= 3 && status === "FAILED"; attempt++) {
+        setMsg({ ok: true, text: t("weekly_retry", { n: String(attempt) }) });
+        submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
+        status = await waitForTx(submitted.hash);
+      }
       if (status === "FAILED") throw new Error("failed");
       if (status === "PENDING") return setMsg({ ok: false, text: t("weekly_pending") });
       const mineOnChain = subscriptionFor(await sub.getSubscriberSubscriptions(addr), plan.service_id);
