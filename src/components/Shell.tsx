@@ -147,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <div key="donate" className="flex justify-center">
                 <button
                   onClick={() => setQuick(true)}
-                  className="-mt-5 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-brand text-brand-ink shadow-[0_6px_24px_rgba(198,244,50,0.35)] transition active:scale-95"
+                  className="-mt-5 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-brand text-brand-ink shadow-[0_6px_24px_rgba(104,65,140,0.35)] transition active:scale-95"
                   aria-label={t("donate")}
                 >
                   <Icon name="heart" size={24} />

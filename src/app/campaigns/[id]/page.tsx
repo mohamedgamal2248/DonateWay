@@ -260,7 +260,7 @@ function CampaignView() {
       {canDonate && (
         <Portal>
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-20 px-4 lg:hidden">
-          <button className="btn btn-primary w-full text-lg shadow-[0_8px_30px_rgba(0,0,0,0.45)]" onClick={() => setDonateOpen(true)}>
+          <button className="btn btn-primary w-full text-lg shadow-[0_8px_30px_rgba(104,65,140,0.35)]" onClick={() => setDonateOpen(true)}>
             {t("donate_now")}
           </button>
         </div>
