@@ -20,7 +20,6 @@ export type Campaign = {
   status: string;
   created_at: string;
   impact_units: ImpactUnit[];
-  kind?: "charity" | "need";
 };
 
 export type Update = {

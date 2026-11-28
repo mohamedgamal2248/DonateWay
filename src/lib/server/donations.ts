@@ -77,8 +77,8 @@ async function assertDonatable(meta: Meta) {
   const ids = [...new Set(meta.items.map((i) => i.campaignId).filter(Boolean))] as string[];
   if (!ids.length) return;
   const rows = must(
-    await db().from("dw_campaigns").select("id,status,deadline,zakat_eligible,kind").in("id", ids)
-  ) as { id: string; status: string; deadline: string | null; zakat_eligible: boolean; kind: string }[];
+    await db().from("dw_campaigns").select("id,status,deadline,zakat_eligible").in("id", ids)
+  ) as { id: string; status: string; deadline: string | null; zakat_eligible: boolean }[];
   for (const id of ids) {
     const c = rows.find((r) => r.id === id);
     if (!c) throw new HttpError(404, "campaign_not_found");

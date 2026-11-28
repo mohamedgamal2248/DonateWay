@@ -330,11 +330,18 @@ export default function AdminPage() {
   const { t } = useLang();
   const { api, user, signIn, ready } = usePi();
   const [d, setD] = useState<Dash | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string | null; form: Form } | null>(null);
   const [proofFor, setProofFor] = useState<Campaign | null>(null);
 
   const load = useCallback(() => {
-    if (user?.isAdmin) api<Dash>("/api/admin").then(setD).catch(() => undefined);
+    if (user?.isAdmin)
+      api<Dash>("/api/admin")
+        .then((r) => {
+          setD(r);
+          setLoadError(null);
+        })
+        .catch((e) => setLoadError(e instanceof ApiError ? e.message : "error"));
   }, [api, user]);
    
   useEffect(load, [load]);
@@ -375,7 +382,7 @@ export default function AdminPage() {
       </div>
     );
   if (!user.isAdmin) return <p className="py-20 text-center text-muted">403</p>;
-  if (!d) return <div className="card h-80 animate-pulse" />;
+  if (!d) return loadError ? <p className="card p-6 text-center text-danger" dir="ltr">{loadError}</p> : <div className="card h-80 animate-pulse" />;
 
   return (
     <div className="space-y-6">

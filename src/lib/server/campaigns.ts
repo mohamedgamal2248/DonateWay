@@ -6,7 +6,7 @@ import { wantsEnglish } from "./network";
 export const CATEGORIES = ["health", "education", "food", "water", "emergency", "orphans", "mosque", "debts", "other"] as const;
 export const PUBLIC_STATUSES = ["active", "funded", "completed"];
 
-const LIST_COLS = "id,title,title_en,summary,summary_en,category,country,goal,cover_url,urgent,zakat_eligible,deadline,status,created_at,impact_units,kind";
+const LIST_COLS = "id,title,title_en,summary,summary_en,category,country,goal,cover_url,urgent,zakat_eligible,deadline,status,created_at,impact_units";
 
 type CampaignRow = {
   id: string;
@@ -29,8 +29,6 @@ type CampaignRow = {
   created_at: string;
   impact_units: { amount: number; label: string; label_en?: string }[];
   organizer_uid?: string;
-  kind?: string;
-  need_id?: string | null;
 };
 
 async function statsFor(ids: string[]) {
@@ -49,9 +47,8 @@ export const pick = (ar: string, en?: string | null) => (wantsEnglish() && en &&
 export const pickTitle = (c: { title: string; title_en?: string | null } | null | undefined) => (c ? pick(c.title, c.title_en) : null);
 
 function shape(c: CampaignRow, s?: { raised: number; donors: number; released: number }, raw = false) {
-  const { organizer_uid: _o, need_id: _n, ...rest } = c;
+  const { organizer_uid: _o, ...rest } = c;
   void _o;
-  void _n;
   if (!raw) {
     rest.title = pick(c.title, c.title_en);
     rest.summary = c.summary == null ? null : pick(c.summary, c.summary_en);
