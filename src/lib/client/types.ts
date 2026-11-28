@@ -92,5 +92,9 @@ export function openExternal(url: string) {
   else window.open(url, "_blank", "noopener");
 }
 // The staging domain serves the "DonateWay Staging" Testnet app.
-export const isStagingHost = () => typeof window !== "undefined" && /(^|\.)sanad-pi-staging\.vercel\.app$|localhost-staging/.test(window.location.hostname);
+// Hosts that run on Testnet: NEXT_PUBLIC_STAGING_HOSTS (comma separated, same list as the server's STAGING_HOSTS).
+const TESTNET_HOSTS = (process.env.NEXT_PUBLIC_STAGING_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+export const isStagingHost = () =>
+  typeof window !== "undefined" &&
+  (TESTNET_HOSTS.includes(window.location.hostname.toLowerCase()) || /(^|\.)sanad-pi-staging\.vercel\.app$|localhost-staging/.test(window.location.hostname));
 export const explorerTx = (txid: string) => `https://blockexplorer.minepi.com/${isStagingHost() ? "testnet" : "mainnet"}/transactions/${txid}`;

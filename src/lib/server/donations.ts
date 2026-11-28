@@ -242,3 +242,43 @@ export async function resolveIncomplete(paymentId: string, uid: string) {
   await db().from("dw_donations").update({ status: "cancelled" }).eq("payment_id", payment.identifier).eq("status", "approved");
   return { ok: true, state: "cancelled" };
 }
+
+// A charge of a Pi subscription (weekly giving). The money already moved on chain, so the donation is written as completed.
+// payment_id "sub:<sub_id>:<n>" makes this idempotent: the same period can never be recorded twice.
+export async function recordRecurringCharge(args: { uid: string; subId: string; n: number; amount: number; campaignId: string | null; txid?: string | null }) {
+  const paymentId = `sub:${args.subId}:${args.n}`;
+  const existing = must(await db().from("dw_donations").select("id").eq("payment_id", paymentId).maybeSingle()) as { id: string } | null;
+  if (existing) return false;
+  const total = split(args.amount, PLATFORM_FEE_RATE);
+  const fund = args.campaignId ? null : "general";
+  const { data: row, error } = await db()
+    .from("dw_donations")
+    .insert({
+      payment_id: paymentId,
+      txid: args.txid ?? null,
+      campaign_id: args.campaignId,
+      fund,
+      pi_uid: args.uid,
+      amount: total.amount,
+      campaign_share: total.campaignShare,
+      platform_fee: total.platformFee,
+      anonymous: false,
+      status: "completed",
+      completed_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  if (error) {
+    if (/duplicate key/i.test(error.message)) return false;
+    throw new Error(error.message);
+  }
+  must(
+    await db()
+      .from("dw_donation_items")
+      .insert({ donation_id: row.id, campaign_id: args.campaignId, fund, amount: total.amount, campaign_share: total.campaignShare, platform_fee: total.platformFee })
+  );
+  const { count } = await db().from("dw_donations").select("id", { count: "exact", head: true }).eq("pi_uid", args.uid).eq("status", "completed");
+  await awardPoints(args.uid, args.amount * 10, "donation", row.id);
+  if (count === 1) await awardPoints(args.uid, 50, "first_donation", args.uid);
+  return true;
+}

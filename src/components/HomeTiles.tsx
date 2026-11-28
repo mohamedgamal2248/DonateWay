@@ -27,6 +27,15 @@ export function HomeTiles() {
 
   return (
     <div className="grid grid-cols-2 gap-3">
+      <Link href="/weekly" className="card col-span-2 flex items-center gap-3 border-brand/40 p-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+          <Icon name="flame" />
+        </span>
+        <span className="min-w-0">
+          <b className="block">{t("weekly_title")}</b>
+          <span className="line-clamp-2 text-xs text-muted">{t("weekly_sub")}</span>
+        </span>
+      </Link>
       <Link href="/season" className={`card flex flex-col gap-1 p-4 ${kind ? "border-brand/50" : ""}`}>
         <Icon name="flame" className="text-brand" />
         <b>{seasonTitle}</b>

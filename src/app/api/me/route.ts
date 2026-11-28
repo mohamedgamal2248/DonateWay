@@ -54,6 +54,7 @@ export const GET = handler(async (request) => {
     referralCode: user.data?.referral_code ?? null,
     referrals: { count: (referrals.data ?? []).length, total: (referrals.data ?? []).reduce((s, r) => s + Number(r.amount), 0) },
     hasWallet: !!user.data?.wallet_address,
+    walletAddress: user.data?.wallet_address ?? null,
     hawlStart: user.data?.hawl_start ?? null,
     donations: list.map(({ dw_donation_items: _items, ...d }) => {
       void _items;

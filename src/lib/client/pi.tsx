@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "./i18n";
 import type { PiPaymentDTO } from "./pi-types";
+import { isStagingHost } from "./types";
 
 export type SessionUser = { username: string; isAdmin: boolean; hasWallet: boolean; referralCode: string | null };
 
@@ -37,7 +38,7 @@ const SCOPES = ["username", "payments", "wallet_address", "in_app_notifications"
 // (development URL ends with ?sandbox=1, or the frame's referrer is sandbox.minepi.com). Pi Browser: off.
 function detectSandbox() {
   if (process.env.NEXT_PUBLIC_PI_SANDBOX === "true") return true;
-  if (typeof window === "undefined" || !/sanad-pi-staging\.vercel\.app$/.test(window.location.hostname)) return false;
+  if (typeof window === "undefined" || !isStagingHost()) return false;
   try {
     if (new URLSearchParams(window.location.search).get("sandbox") === "1") sessionStorage.setItem("sanad_sandbox", "1");
     if (sessionStorage.getItem("sanad_sandbox") === "1") return true;

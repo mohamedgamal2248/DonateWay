@@ -22,7 +22,8 @@ export function requireSession(request: Request): Session {
 }
 
 export async function isAdmin(uid: string): Promise<boolean> {
-  if (isTestnet()) return true; // Staging holds Test-Pi and test data only: every tester can open /admin
+  // Staging holds Test-Pi and test data only: every tester can open /admin, unless ADMIN_PI_UIDS is set (then only those).
+  if (isTestnet() && env.adminUids().length === 0) return true;
   if (env.adminUids().includes(uid)) return true;
   const { data } = await db().from("dw_users").select("is_admin").eq("pi_uid", uid).maybeSingle();
   return !!data?.is_admin;
