@@ -33,21 +33,7 @@ export type Update = {
   created_at: string;
 };
 
-export type NeedFund = {
-  status: string;
-  caseType: "treatment" | "hospital_bill" | "study_fees";
-  applicant: string;
-  endsAt: string | null;
-  isOwner: boolean;
-  payouts: { stage: number; amount: number; txid: string | null; completed_at: string | null }[];
-  stage1Pct: number;
-  proofVisible: boolean;
-  proofReady: boolean;
-  proof: { id: string; url: string }[];
-};
-
 export type CampaignDetail = Campaign & {
-  need?: NeedFund | null;
   match: { sponsor: string; multiplier: number; cap: number; matched: number; remaining: number; ends_at: string } | null;
   following: boolean;
   updates: Update[];
@@ -106,5 +92,9 @@ export function openExternal(url: string) {
   else window.open(url, "_blank", "noopener");
 }
 // The staging domain serves the "DonateWay Staging" Testnet app.
-export const isStagingHost = () => typeof window !== "undefined" && /(^|\.)sanad-pi-staging\.vercel\.app$|localhost-staging/.test(window.location.hostname);
+// Hosts that run on Testnet: NEXT_PUBLIC_STAGING_HOSTS (comma separated, same list as the server's STAGING_HOSTS).
+const TESTNET_HOSTS = (process.env.NEXT_PUBLIC_STAGING_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+export const isStagingHost = () =>
+  typeof window !== "undefined" &&
+  (TESTNET_HOSTS.includes(window.location.hostname.toLowerCase()) || /(^|\.)sanad-pi-staging\.vercel\.app$|localhost-staging/.test(window.location.hostname));
 export const explorerTx = (txid: string) => `https://blockexplorer.minepi.com/${isStagingHost() ? "testnet" : "mainnet"}/transactions/${txid}`;

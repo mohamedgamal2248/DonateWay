@@ -7,7 +7,7 @@ import { isTestnet } from "@/lib/server/network";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-// Admin-only image upload (campaign covers, proof-of-spend receipts) to the public "sanad" bucket.
+// Admin-only image upload (campaign covers, proof-of-spend receipts) to the public "donateway" bucket.
 // The browser compresses the image to WebP first (lib/client/image.ts).
 export const POST = handler(async (request) => {
   const session = await requireAdmin(request);
@@ -22,7 +22,7 @@ export const POST = handler(async (request) => {
 
   const folder = form?.get("folder") === "proofs" ? "proofs" : "campaigns";
   const path = `${isTestnet() ? "staging/" : ""}${folder}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${kind.ext}`;
-  const { error } = await db().storage.from("sanad").upload(path, bytes, { contentType: kind.type, cacheControl: "31536000", upsert: false });
+  const { error } = await db().storage.from("donateway").upload(path, bytes, { contentType: kind.type, cacheControl: "31536000", upsert: false });
   if (error) throw new Error(error.message);
-  return json({ path, url: `${env.supabaseUrl()}/storage/v1/object/public/sanad/${path}` }, 201);
+  return json({ path, url: `${env.supabaseUrl()}/storage/v1/object/public/donateway/${path}` }, 201);
 });

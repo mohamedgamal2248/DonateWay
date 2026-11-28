@@ -56,5 +56,5 @@ revoke all on public.dw_campaign_stats_v2 from anon, authenticated;
 
 -- Public bucket for campaign and proof images. Uploads only through the server (signed upload URLs).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('sanad', 'sanad', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
+values ('donateway', 'donateway', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
 on conflict (id) do nothing;

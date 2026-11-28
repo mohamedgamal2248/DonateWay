@@ -3,8 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "./i18n";
 import type { PiPaymentDTO } from "./pi-types";
+import { isStagingHost } from "./types";
 
-export type SessionUser = { username: string; isAdmin: boolean; hasWallet: boolean; verified: boolean; referralCode: string | null };
+export type SessionUser = { username: string; isAdmin: boolean; hasWallet: boolean; referralCode: string | null };
 
 export type DonationItem = { campaignId: string | null; fund?: "general" | "zakat" | null; amount: number };
 export type DonateArgs = {
@@ -23,7 +24,6 @@ type Ctx = {
   signIn: () => Promise<SessionUser | null>;
   api: <T>(path: string, init?: RequestInit) => Promise<T>;
   donate: (args: DonateArgs) => Promise<{ txid: string; donationId: string }>;
-  payNeedFee: (requestId: string) => Promise<{ txid: string }>;
   refCode: string | null;
   linkWallet: (manual?: string) => Promise<boolean>;
   signOut: () => void;
@@ -38,7 +38,7 @@ const SCOPES = ["username", "payments", "wallet_address", "in_app_notifications"
 // (development URL ends with ?sandbox=1, or the frame's referrer is sandbox.minepi.com). Pi Browser: off.
 function detectSandbox() {
   if (process.env.NEXT_PUBLIC_PI_SANDBOX === "true") return true;
-  if (typeof window === "undefined" || !/sanad-pi-staging\.vercel\.app$/.test(window.location.hostname)) return false;
+  if (typeof window === "undefined" || !isStagingHost()) return false;
   try {
     if (new URLSearchParams(window.location.search).get("sandbox") === "1") sessionStorage.setItem("sanad_sandbox", "1");
     if (sessionStorage.getItem("sanad_sandbox") === "1") return true;
@@ -205,36 +205,6 @@ export function PiProvider({ children }: { children: ReactNode }) {
     [api, signIn]
   );
 
-  // The 1 Pi application fee of a verified-need request. The server checks amount, payer and memo itself.
-  const payNeedFee = useCallback(
-    async (requestId: string) => {
-      if (!window.Pi) throw new Error("pi_sdk_missing");
-      if (!token.current || !sdkAuthenticated.current) await signIn();
-      if (!token.current) throw new Error("sign_in_required");
-      return new Promise<{ txid: string }>((resolve, reject) => {
-        window.Pi!.createPayment(
-          { amount: 1, memo: `need_fee:${requestId}`, metadata: { kind: "need_fee", requestId } },
-          {
-            onReadyForServerApproval: (paymentId) => {
-              api("/api/payments/approve", { method: "POST", body: JSON.stringify({ paymentId }) }).catch(reject);
-            },
-            onReadyForServerCompletion: (paymentId, txid) => {
-              api("/api/payments/complete", { method: "POST", body: JSON.stringify({ paymentId, txid }) })
-                .then(() => resolve({ txid }))
-                .catch(reject);
-            },
-            onCancel: (paymentId) => {
-              api("/api/payments/cancel", { method: "POST", body: JSON.stringify({ paymentId }) }).catch(() => undefined);
-              reject(new Error("cancelled"));
-            },
-            onError: (error) => reject(error),
-          }
-        );
-      });
-    },
-    [api, signIn]
-  );
-
   // Saves the user's wallet address (public key) for the zakat calculator. Read from the Pi SDK
   // (wallet_address permission, asked once at sign-in); a pasted public address is the fallback.
   const linkWallet = useCallback(
@@ -282,7 +252,7 @@ export function PiProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PiContext.Provider value={{ ready, user, signingIn, signIn, api, donate, payNeedFee, refCode, linkWallet, signOut }}>{children}</PiContext.Provider>
+    <PiContext.Provider value={{ ready, user, signingIn, signIn, api, donate, refCode, linkWallet, signOut }}>{children}</PiContext.Provider>
   );
 }
 

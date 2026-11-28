@@ -3,7 +3,7 @@ import { db, must } from "./db";
 import { HttpError } from "./http";
 import { approvePayment, cancelPayment, completePayment, getPayment, notify, type PiPayment } from "./pi";
 import { awardPoints } from "./points";
-import { NEED_PLATFORM_FEE_RATE, PLATFORM_FEE_RATE, split } from "./split";
+import { PLATFORM_FEE_RATE, split } from "./split";
 
 export const MIN_DONATION = 0.01;
 export const MAX_DONATION = 100_000;
@@ -82,9 +82,7 @@ async function assertDonatable(meta: Meta) {
   for (const id of ids) {
     const c = rows.find((r) => r.id === id);
     if (!c) throw new HttpError(404, "campaign_not_found");
-    // A verified-need fund stops taking donations when its goal is reached or its window ends.
-    if (!(c.kind === "need" ? ["active"] : ["active", "funded"]).includes(c.status)) throw new HttpError(409, "campaign_closed");
-    if (c.kind === "need" && meta.zakat) throw new HttpError(400, "campaign_not_zakat_eligible");
+    if (!["active", "funded"].includes(c.status)) throw new HttpError(409, "campaign_closed");
     if (c.deadline && new Date(c.deadline) < new Date()) throw new HttpError(409, "campaign_ended");
     if (meta.zakat && !c.zakat_eligible) throw new HttpError(400, "campaign_not_zakat_eligible");
   }
@@ -102,16 +100,8 @@ async function recordDonation(payment: PiPayment, uid: string, meta: Meta) {
   ) as { id: string; status: string } | null;
   if (existing) return existing;
 
-  // Verified-need funds take no donation fee.
-  const ids = [...new Set(meta.items.map((i) => i.campaignId).filter(Boolean))] as string[];
-  const needIds = new Set<string>();
-  if (ids.length) {
-    const { data: kinds } = await db().from("dw_campaigns").select("id,kind").in("id", ids);
-    for (const k of kinds ?? []) if (k.kind === "need") needIds.add(k.id);
-  }
-  const rateOf = (it: Item) => (it.campaignId && needIds.has(it.campaignId) ? NEED_PLATFORM_FEE_RATE : PLATFORM_FEE_RATE);
   const single = meta.items.length === 1 ? meta.items[0] : null;
-  const total = split(payment.amount, single ? rateOf(single) : PLATFORM_FEE_RATE);
+  const total = split(payment.amount, PLATFORM_FEE_RATE);
   const row = must(
     await db()
       .from("dw_donations")
@@ -138,7 +128,7 @@ async function recordDonation(payment: PiPayment, uid: string, meta: Meta) {
       .from("dw_donation_items")
       .insert(
         meta.items.map((it) => {
-          const s = split(it.amount, rateOf(it));
+          const s = split(it.amount, PLATFORM_FEE_RATE);
           return { donation_id: row.id, campaign_id: it.campaignId, fund: it.fund, amount: s.amount, campaign_share: s.campaignShare, platform_fee: s.platformFee };
         })
       )
@@ -251,4 +241,44 @@ export async function resolveIncomplete(paymentId: string, uid: string) {
   await cancelPayment(payment.identifier).catch(() => undefined);
   await db().from("dw_donations").update({ status: "cancelled" }).eq("payment_id", payment.identifier).eq("status", "approved");
   return { ok: true, state: "cancelled" };
+}
+
+// A charge of a Pi subscription (weekly giving). The money already moved on chain, so the donation is written as completed.
+// payment_id "sub:<sub_id>:<n>" makes this idempotent: the same period can never be recorded twice.
+export async function recordRecurringCharge(args: { uid: string; subId: string; n: number; amount: number; campaignId: string | null; txid?: string | null }) {
+  const paymentId = `sub:${args.subId}:${args.n}`;
+  const existing = must(await db().from("dw_donations").select("id").eq("payment_id", paymentId).maybeSingle()) as { id: string } | null;
+  if (existing) return false;
+  const total = split(args.amount, PLATFORM_FEE_RATE);
+  const fund = args.campaignId ? null : "general";
+  const { data: row, error } = await db()
+    .from("dw_donations")
+    .insert({
+      payment_id: paymentId,
+      txid: args.txid ?? null,
+      campaign_id: args.campaignId,
+      fund,
+      pi_uid: args.uid,
+      amount: total.amount,
+      campaign_share: total.campaignShare,
+      platform_fee: total.platformFee,
+      anonymous: false,
+      status: "completed",
+      completed_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  if (error) {
+    if (/duplicate key/i.test(error.message)) return false;
+    throw new Error(error.message);
+  }
+  must(
+    await db()
+      .from("dw_donation_items")
+      .insert({ donation_id: row.id, campaign_id: args.campaignId, fund, amount: total.amount, campaign_share: total.campaignShare, platform_fee: total.platformFee })
+  );
+  const { count } = await db().from("dw_donations").select("id", { count: "exact", head: true }).eq("pi_uid", args.uid).eq("status", "completed");
+  await awardPoints(args.uid, args.amount * 10, "donation", row.id);
+  if (count === 1) await awardPoints(args.uid, 50, "first_donation", args.uid);
+  return true;
 }

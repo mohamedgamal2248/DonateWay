@@ -1,4 +1,4 @@
--- Donate Way 2: all tables are prefixed dw_ (they share a Supabase project with DalilPi).
+-- DonateWay: all tables are prefixed dw_ (they share the "Donate Way" Supabase project with the old site tables).
 -- Every table has RLS enabled and NO policies: browsers (anon key) can't read or write anything.
 -- All access goes through the Next.js server using the service-role key.
 

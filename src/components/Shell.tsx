@@ -107,6 +107,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/jariya" className="py-2">
             {t("jariya")}
           </Link>
+          <Link href="/weekly" className="py-2">
+            {t("weekly_title")}
+          </Link>
           <Link href="/leaderboard" className="py-2">
             {t("leaderboard")}
           </Link>
