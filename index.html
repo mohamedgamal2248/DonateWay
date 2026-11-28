@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donate Way</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --primary:#6d28d9;
+      --primary-2:#8b5cf6;
+      --primary-3:#a78bfa;
+      --dark:#0f172a;
+      --text:#1e293b;
+      --muted:#64748b;
+      --soft:#f8fafc;
+      --card:#ffffff;
+      --line:#e2e8f0;
+      --success:#059669;
+      --success-soft:#ecfdf5;
+      --danger:#dc2626;
+      --warning:#d97706;
+      --warning-soft:#fffbeb;
+      --info:#0284c7;
+      --info-soft:#f0f9ff;
+      --shadow-sm:0 10px 25px rgba(15,23,42,.06);
+      --shadow-md:0 20px 50px rgba(15,23,42,.10);
+      --shadow-lg:0 30px 80px rgba(15,23,42,.16);
+      --radius:26px;
+      --radius-sm:16px;
+      --gradient:linear-gradient(135deg,#5b21b6 0%,#7c3aed 48%,#c026d3 100%);
+      --gradient-2:linear-gradient(135deg,#0f172a 0%,#312e81 50%,#6d28d9 100%);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif}
+    html{scroll-behavior:smooth}
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(circle at 88% -10%,rgba(124,58,237,.22),transparent 34%),
+        radial-gradient(circle at 0% 34%,rgba(14,165,233,.12),transparent 30%),
+        linear-gradient(180deg,#fbfbff 0%,#f8fafc 44%,#f1f5f9 100%);
+      color:var(--text);
+      padding-top:96px;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(99,102,241,.045) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(99,102,241,.045) 1px,transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom,black,transparent 72%);
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    button,input{font-family:inherit}
+    button{border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    a{text-decoration:none;color:inherit}
+    img{max-width:100%;display:block}
+
+    .icon{
+      width:20px;
+      height:20px;
+      stroke:currentColor;
+      stroke-width:2;
+      fill:none;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      flex-shrink:0;
+    }
+    .icon-fill{fill:currentColor;stroke:none}
+
+    header{
+      position:fixed;
+      top:14px;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(1180px,calc(100% - 28px));
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 16px;
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(255,255,255,.78);
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      box-shadow:var(--shadow-sm);
+      border-radius:999px;
+      z-index:9999;
+    }
+    .header-right{display:flex;align-items:center;gap:12px}
+    .menu-btn{
+      width:46px;
+      height:46px;
+      border-radius:18px;
+      background:#f5f3ff;
+      color:var(--primary);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:.25s;
+    }
+    .menu-btn:hover{transform:translateY(-2px);background:#ede9fe}
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--dark);
+      font-weight:900;
+      font-size:1.45rem;
+      letter-spacing:-.5px;
+      cursor:pointer;
+    }
+    .logo-mark{
+      width:38px;
+      height:38px;
+      border-radius:16px;
+      background:var(--gradient);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 14px 30px rgba(109,40,217,.25);
+    }
+    .auth-section{display:flex;align-items:center;gap:10px}
+    #login-button{
+      min-height:46px;
+      padding:0 24px;
+      border-radius:999px;
+      background:var(--gradient);
+      color:white;
+      font-weight:900;
+      box-shadow:0 16px 34px rgba(109,40,217,.24);
+      transition:.25s;
+    }
+    #login-button:hover{transform:translateY(-2px);box-shadow:0 22px 44px rgba(109,40,217,.30)}
+    #login-button:disabled{cursor:wait;opacity:.9;transform:none;box-shadow:0 12px 28px rgba(109,40,217,.20)}
+    #login-button.is-loading{pointer-events:none}
+    .login-spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;display:inline-block;vertical-align:middle;margin-inline-end:8px;animation:loginSpin .75s linear infinite}
+    @keyframes loginSpin{to{transform:rotate(360deg)}}
+    .user-pill{
+      display:none;
+      align-items:center;
+      gap:9px;
+      background:white;
+      color:var(--primary);
+      border:1px solid #ddd6fe;
+      border-radius:999px;
+      padding:8px 14px;
+      font-weight:800;
+      box-shadow:var(--shadow-sm);
+      transition:.25s;
+    }
+    .user-pill:hover{transform:translateY(-2px);background:#faf5ff}
+
+    .container{max-width:1180px;margin:0 auto;padding:0 20px}
+
+    .hero{
+      display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);
+      gap:26px;
+      align-items:stretch;
+      margin:18px 0 28px;
+    }
+    .hero-copy{
+      position:relative;
+      overflow:hidden;
+      min-height:420px;
+      border-radius:38px;
+      padding:42px;
+      color:white;
+      background:
+        radial-gradient(circle at 88% 12%,rgba(255,255,255,.18),transparent 28%),
+        radial-gradient(circle at 0% 100%,rgba(14,165,233,.20),transparent 34%),
+        var(--gradient-2);
+      box-shadow:var(--shadow-lg);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    .hero-copy::after{
+      content:"";
+      position:absolute;
+      width:280px;
+      height:280px;
+      right:-120px;
+      bottom:-120px;
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:50%;
+      box-shadow:0 0 0 46px rgba(255,255,255,.045),0 0 0 92px rgba(255,255,255,.025);
+    }
+    html[dir="rtl"] .hero-copy::after{right:auto;left:-120px}
+    .eyebrow{
+      width:max-content;
+      max-width:100%;
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.18);
+      color:#ede9fe;
+      font-weight:900;
+      margin-bottom:16px;
+      backdrop-filter:blur(12px);
+    }
+    .hero-title{
+      position:relative;
+      z-index:1;
+      font-size:clamp(2.2rem,5.4vw,4.65rem);
+      line-height:1.02;
+      letter-spacing:-1.6px;
+      font-weight:900;
+      margin-bottom:18px;
+    }
+    .hero-subtitle{
+      position:relative;
+      z-index:1;
+      max-width:680px;
+      color:#dbeafe;
+      line-height:1.85;
+      font-size:1.08rem;
+      margin-bottom:26px;
+    }
+    .hero-actions{
+      position:relative;
+      z-index:1;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .primary-link,.secondary-link{
+      min-height:50px;
+      padding:0 20px;
+      border-radius:999px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      font-weight:900;
+      transition:.25s;
+    }
+    .primary-link{background:white;color:var(--primary);box-shadow:0 20px 40px rgba(0,0,0,.18)}
+    .secondary-link{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.22)}
+    .primary-link:hover,.secondary-link:hover{transform:translateY(-2px)}
+
+    .hero-panel{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+    .mini-stat{
+      position:relative;
+      overflow:hidden;
+      background:rgba(255,255,255,.86);
+      border:1px solid rgba(255,255,255,.85);
+      backdrop-filter:blur(18px);
+      box-shadow:var(--shadow-sm);
+      border-radius:30px;
+      padding:24px;
+      min-height:132px;
+    }
+    .mini-stat::before{
+      content:"";
+      position:absolute;
+      inset:auto -50px -70px auto;
+      width:160px;
+      height:160px;
+      background:#ede9fe;
+      border-radius:50%;
+    }
+    .mini-stat > *{position:relative}
+    .mini-icon{
+      width:48px;
+      height:48px;
+      border-radius:18px;
+      background:#f5f3ff;
+      color:var(--primary);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:14px;
+    }
+    .mini-value{font-size:1.9rem;font-weight:900;color:var(--dark)}
+    .mini-label{color:var(--muted);font-weight:800;margin-top:4px}
+
+    .trust-row{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+      margin-bottom:34px;
+    }
+    .trust-card{
+      background:rgba(255,255,255,.86);
+      border:1px solid rgba(226,232,240,.86);
+      border-radius:26px;
+      padding:20px;
+      box-shadow:var(--shadow-sm);
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      transition:.25s;
+    }
+    .trust-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+    .trust-card .feature-icon{
+      width:44px;
+      height:44px;
+      border-radius:17px;
+      background:#f5f3ff;
+      color:var(--primary);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    .trust-card strong{display:block;color:var(--dark);font-size:1.02rem;margin-bottom:5px;font-weight:900}
+    .trust-card p{color:var(--muted);font-size:.93rem;line-height:1.65}
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:16px;
+      flex-wrap:wrap;
+      margin:26px 0 18px;
+    }
+    .section-title{font-size:2rem;font-weight:900;color:var(--dark);letter-spacing:-.5px}
+    .section-desc{color:var(--muted);font-weight:600;margin-top:5px}
+
+    .filter-container{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+    .filter-btn{
+      min-height:42px;
+      padding:0 18px;
+      border-radius:999px;
+      background:white;
+      color:var(--muted);
+      border:1px solid var(--line);
+      font-weight:900;
+      box-shadow:0 6px 18px rgba(15,23,42,.04);
+      transition:.25s;
+    }
+    .filter-btn.active,.filter-btn:hover{
+      background:var(--dark);
+      color:white;
+      border-color:var(--dark);
+      transform:translateY(-2px);
+    }
+
+    .campaigns-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:26px;
+    }
+    .card{
+      background:rgba(255,255,255,.96);
+      border:1px solid rgba(226,232,240,.92);
+      border-radius:32px;
+      padding:16px;
+      box-shadow:var(--shadow-sm);
+      position:relative;
+      overflow:hidden;
+      transition:.28s;
+      text-align:start;
+    }
+    .card:hover{transform:translateY(-7px);box-shadow:var(--shadow-lg)}
+    .image-wrap{
+      position:relative;
+      height:218px;
+      border-radius:26px;
+      overflow:hidden;
+      background:#eef2ff;
+      margin-bottom:18px;
+    }
+    .campaign-img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:.35s;
+    }
+    .card:hover .campaign-img{transform:scale(1.04)}
+    .image-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(to bottom,rgba(15,23,42,.05),rgba(15,23,42,.40));
+      pointer-events:none;
+    }
+    .category-chip{
+      position:absolute;
+      top:14px;
+      left:14px;
+      z-index:2;
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      background:rgba(255,255,255,.88);
+      color:var(--primary);
+      border:1px solid rgba(255,255,255,.74);
+      backdrop-filter:blur(14px);
+      border-radius:999px;
+      padding:8px 12px;
+      font-weight:900;
+      font-size:.82rem;
+      box-shadow:0 12px 28px rgba(0,0,0,.12);
+    }
+    html[dir="rtl"] .category-chip{left:auto;right:14px}
+    .card h3{
+      color:var(--dark);
+      font-weight:900;
+      font-size:1.28rem;
+      line-height:1.45;
+      margin:0 4px 10px;
+    }
+    .campaign-meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin:10px 4px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:.92rem;
+    }
+    .campaign-meta strong{color:var(--primary)}
+    .progress-bar{
+      width:100%;
+      height:12px;
+      background:#ede9fe;
+      border-radius:999px;
+      overflow:hidden;
+      margin:14px 0 10px;
+    }
+    .progress-fill{
+      height:100%;
+      background:linear-gradient(90deg,#6d28d9,#8b5cf6,#c026d3);
+      border-radius:999px;
+      transition:1.2s;
+    }
+    .progress-note{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      color:var(--muted);
+      font-size:.86rem;
+      font-weight:800;
+      margin-bottom:14px;
+    }
+
+    .campaign-updates{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:20px;
+      padding:13px;
+      margin:12px 0;
+    }
+    .updates-title{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      color:var(--dark);
+      font-weight:900;
+      font-size:.92rem;
+      margin-bottom:9px;
+    }
+    .update-item{
+      position:relative;
+      padding-inline-start:18px;
+      color:var(--muted);
+      font-size:.88rem;
+      line-height:1.55;
+      font-weight:700;
+    }
+    .update-item + .update-item{margin-top:7px}
+    .update-item::before{
+      content:"";
+      position:absolute;
+      inset-inline-start:0;
+      top:.55em;
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--primary);
+      box-shadow:0 0 0 4px #ede9fe;
+    }
+
+    .quick-amounts{display:flex;gap:8px;margin:14px 0 11px}
+    .quick-btn{
+      flex:1;
+      min-height:40px;
+      border-radius:15px;
+      background:#f5f3ff;
+      color:var(--primary);
+      border:1px solid #ddd6fe;
+      font-weight:900;
+      transition:.2s;
+    }
+    .quick-btn:hover{background:var(--primary);color:white;transform:translateY(-1px)}
+    .amount-input{
+      width:100%;
+      height:50px;
+      border-radius:17px;
+      border:1px solid var(--line);
+      background:#fff;
+      outline:none;
+      text-align:center;
+      color:var(--dark);
+      font-size:1rem;
+      font-weight:900;
+      transition:.25s;
+      margin-bottom:11px;
+    }
+    .amount-input:focus{border-color:var(--primary-2);box-shadow:0 0 0 4px rgba(124,58,237,.10)}
+    .btn-group{display:flex;flex-direction:column;gap:10px}
+    .donate-btn,.result-btn,.share-btn,.copy-btn{
+      min-height:48px;
+      border-radius:17px;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:.25s;
+    }
+    .donate-btn{
+      background:var(--gradient);
+      color:white;
+      box-shadow:0 16px 34px rgba(109,40,217,.22);
+    }
+    .donate-btn:hover{transform:translateY(-2px)}
+    .donate-btn:disabled{background:#cbd5e1;color:white;box-shadow:none;cursor:not-allowed;transform:none}
+    .result-btn{
+      background:var(--success-soft);
+      color:var(--success);
+      border:1px solid rgba(5,150,105,.20);
+    }
+    .result-btn:hover{background:var(--success);color:white}
+    .share-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:9px;
+    }
+    .share-btn{
+      background:#0f172a;
+      color:white;
+    }
+    .copy-btn{
+      background:#f8fafc;
+      color:var(--dark);
+      border:1px solid var(--line);
+    }
+    .share-btn:hover,.copy-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+
+    .heroes-section{
+      margin:68px 0 46px;
+      padding:34px 22px;
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(226,232,240,.86);
+      border-radius:36px;
+      text-align:center;
+      box-shadow:var(--shadow-md);
+      backdrop-filter:blur(18px);
+    }
+    .heroes-section h2{color:var(--dark);font-weight:900;font-size:2rem}
+    .heroes-section p{color:var(--muted);margin-top:8px;font-weight:700}
+    .heroes-list{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:18px;
+      margin-top:26px;
+    }
+    .hero-card{
+      position:relative;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:24px 18px 20px;
+      box-shadow:var(--shadow-sm);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      transition:.25s;
+    }
+    .hero-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-md)}
+    .hero-avatar{
+      width:66px;
+      height:66px;
+      border-radius:24px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--gradient);
+      color:white;
+      font-weight:900;
+      font-size:1.7rem;
+      box-shadow:0 18px 35px rgba(109,40,217,.20);
+    }
+    .rank-1 .hero-avatar{background:linear-gradient(135deg,#92400e,#f59e0b)}
+    .rank-2 .hero-avatar{background:linear-gradient(135deg,#475569,#cbd5e1)}
+    .rank-3 .hero-avatar{background:linear-gradient(135deg,#78350f,#d97706)}
+    .hero-name{font-weight:900;color:var(--dark);font-size:1.08rem}
+    .hero-amount{color:var(--primary);font-weight:900;font-size:1.14rem}
+    .rank-tag{
+      position:absolute;
+      top:-11px;
+      background:var(--dark);
+      color:white;
+      padding:5px 12px;
+      border-radius:999px;
+      font-size:.74rem;
+      font-weight:900;
+    }
+    .donor-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:.78rem;
+      font-weight:900;
+      margin-top:2px;
+      border:1px solid transparent;
+    }
+    .badge-hero{background:#f5f3ff;color:var(--primary);border-color:#ddd6fe}
+    .badge-gold{background:#fffbeb;color:#b45309;border-color:#fde68a}
+    .badge-green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+    .badge-blue{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}
+    .badge-dot{
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:currentColor;
+    }
+
+    .side-drawer{
+      position:fixed;
+      top:0;
+      right:-100%;
+      width:390px;
+      max-width:92%;
+      height:100%;
+      z-index:10002;
+      background:rgba(255,255,255,.94);
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      box-shadow:-20px 0 60px rgba(15,23,42,.18);
+      padding:28px;
+      overflow-y:auto;
+      transition:.45s cubic-bezier(.77,.2,.05,1);
+    }
+    .drawer-close{
+      position:sticky;
+      top:0;
+      float:right;
+      z-index:3;
+      width:42px;
+      height:42px;
+      margin:-8px -8px 10px 10px;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      background:rgba(255,255,255,.96);
+      color:var(--dark);
+      font-size:30px;
+      line-height:1;
+      font-weight:500;
+      cursor:pointer;
+      box-shadow:0 8px 22px rgba(15,23,42,.10);
+    }
+    .drawer-close:hover{background:#f5f3ff;color:var(--primary)}
+    html[dir="rtl"] .drawer-close{float:left;margin:-8px 10px 10px -8px}
+    html[dir="rtl"] .side-drawer{right:auto;left:-100%;box-shadow:20px 0 60px rgba(15,23,42,.18)}
+    .side-drawer.active{right:0}
+    html[dir="rtl"] .side-drawer.active{right:auto;left:0}
+    .drawer-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.50);
+      backdrop-filter:blur(4px);
+      z-index:10001;
+      display:none;
+    }
+    .drawer-title{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      color:var(--dark);
+      font-weight:900;
+      margin-bottom:16px;
+      padding-bottom:13px;
+      border-bottom:1px solid var(--line);
+    }
+    .live-indicator{
+      width:10px;
+      height:10px;
+      background:var(--success);
+      border-radius:50%;
+      box-shadow:0 0 0 6px rgba(5,150,105,.12);
+      animation:pulse 1.5s infinite;
+    }
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 0 rgba(5,150,105,.35)}
+      70%{box-shadow:0 0 0 9px rgba(5,150,105,0)}
+      100%{box-shadow:0 0 0 0 rgba(5,150,105,0)}
+    }
+    .stats-card{
+      background:var(--gradient-2);
+      color:white;
+      border-radius:30px;
+      padding:22px;
+      box-shadow:0 22px 46px rgba(30,41,59,.22);
+      position:relative;
+      overflow:hidden;
+      margin-bottom:16px;
+    }
+    .stats-card::after{
+      content:"";
+      position:absolute;
+      width:190px;
+      height:190px;
+      border-radius:50%;
+      right:-80px;
+      top:-70px;
+      background:rgba(255,255,255,.10);
+    }
+    html[dir="rtl"] .stats-card::after{right:auto;left:-80px}
+    .stats-main{
+      position:relative;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .stat-item{
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:20px;
+      padding:14px;
+      text-align:center;
+    }
+    .stat-value{font-size:1.45rem;font-weight:900;display:block}
+    .stat-label{font-size:.82rem;opacity:.86;font-weight:800;margin-top:3px;display:block}
+    .stats-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin:14px 0 18px;
+    }
+    .drawer-metric{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px;
+      box-shadow:0 8px 20px rgba(15,23,42,.04);
+    }
+    .drawer-metric .metric-label{color:var(--muted);font-weight:800;font-size:.78rem}
+    .drawer-metric .metric-value{color:var(--dark);font-weight:900;font-size:1.18rem;margin-top:4px}
+    .drawer-progress{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:15px;
+      box-shadow:0 8px 20px rgba(15,23,42,.04);
+      margin-bottom:18px;
+    }
+    .drawer-progress-head{
+      display:flex;
+      justify-content:space-between;
+      color:var(--dark);
+      font-weight:900;
+      margin-bottom:10px;
+    }
+    .drawer-progress-track{
+      height:11px;
+      border-radius:999px;
+      background:#ede9fe;
+      overflow:hidden;
+    }
+    .drawer-progress-fill{
+      height:100%;
+      width:0%;
+      background:var(--gradient);
+      border-radius:999px;
+      transition:1s;
+    }
+
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:10000;
+      background:rgba(15,23,42,.70);
+      backdrop-filter:blur(9px);
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .modal-content{
+      background:white;
+      border:1px solid rgba(255,255,255,.80);
+      border-radius:34px;
+      padding:32px 22px 22px;
+      max-width:92%;
+      box-shadow:var(--shadow-lg);
+      position:relative;
+      text-align:center;
+    }
+    .modal-img{max-width:100%;max-height:60vh;border-radius:24px}
+    .close-modal{
+      position:absolute;
+      top:14px;
+      right:14px;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      color:var(--dark);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:.25s;
+      z-index:2;
+    }
+    html[dir="rtl"] .close-modal{right:auto;left:14px}
+    .close-modal:hover{background:var(--dark);color:white}
+
+    .profile-modal-content{
+      width:430px;
+      max-width:92%;
+      max-height:86vh;
+      overflow-y:auto;
+    }
+    .profile-avatar{
+      width:78px;
+      height:78px;
+      border-radius:28px;
+      background:var(--gradient);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 10px;
+      font-size:2.15rem;
+      font-weight:900;
+      box-shadow:0 18px 36px rgba(109,40,217,.24);
+    }
+    .profile-stats-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin:16px 0;
+    }
+    .profile-stat-box{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px;
+    }
+    .profile-stat-value{font-size:1.35rem;font-weight:900;color:var(--primary)}
+    .profile-stat-label{font-size:.8rem;color:var(--muted);font-weight:800;margin-top:4px}
+    .history-list{
+      max-height:190px;
+      overflow-y:auto;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:10px;
+    }
+    .history-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:12px 10px;
+      border-bottom:1px solid var(--line);
+      font-size:.93rem;
+    }
+    .history-item:last-child{border-bottom:none}
+    .history-item-title{font-weight:900;color:var(--dark)}
+    .history-item-amount{font-weight:900;color:var(--success);background:var(--success-soft);border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+    #custom-alert{
+      position:fixed;
+      bottom:30px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:10004;
+      display:none;
+      max-width:calc(100% - 30px);
+      background:var(--dark);
+      color:white;
+      border-radius:999px;
+      padding:14px 24px;
+      font-weight:900;
+      box-shadow:0 18px 40px rgba(15,23,42,.28);
+      text-align:center;
+    }
+    .loader{
+      display:none;
+      width:42px;
+      height:42px;
+      margin:20px auto;
+      border:4px solid #ede9fe;
+      border-top-color:var(--primary);
+      border-radius:50%;
+      animation:spin .9s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .lang-ball{
+      position:fixed;
+      bottom:22px;
+      right:22px;
+      width:56px;
+      height:56px;
+      border-radius:50%;
+      z-index:10003;
+      background:white;
+      color:var(--primary);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow-md);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      transition:.2s;
+    }
+    .lang-ball:active{transform:scale(.95)}
+    html[dir="rtl"] .lang-ball{right:22px}
+    .empty-state{
+      grid-column:1/-1;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:42px 20px;
+      color:var(--muted);
+      text-align:center;
+      font-weight:900;
+      box-shadow:var(--shadow-sm);
+    }
+
+
+    .celebration-modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:10006;
+      background:rgba(15,23,42,.74);
+      backdrop-filter:blur(11px);
+      -webkit-backdrop-filter:blur(11px);
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .celebration-card{
+      width:min(470px,100%);
+      background:rgba(255,255,255,.98);
+      border:1px solid rgba(255,255,255,.84);
+      border-radius:36px;
+      padding:34px 24px 24px;
+      text-align:center;
+      box-shadow:0 34px 100px rgba(15,23,42,.30);
+      position:relative;
+      overflow:hidden;
+      animation:celebrationPop .45s cubic-bezier(.2,.8,.2,1);
+    }
+    .celebration-card::before{
+      content:"";
+      position:absolute;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:linear-gradient(135deg,rgba(109,40,217,.16),rgba(192,38,211,.12));
+      top:-120px;
+      right:-100px;
+    }
+    html[dir="rtl"] .celebration-card::before{right:auto;left:-100px}
+    .celebration-card::after{
+      content:"";
+      position:absolute;
+      width:160px;
+      height:160px;
+      border-radius:50%;
+      background:rgba(5,150,105,.10);
+      bottom:-85px;
+      left:-70px;
+    }
+    html[dir="rtl"] .celebration-card::after{left:auto;right:-70px}
+    @keyframes celebrationPop{
+      from{transform:scale(.86) translateY(16px);opacity:0}
+      to{transform:scale(1) translateY(0);opacity:1}
+    }
+    .celebration-close-x{
+      position:absolute;
+      top:14px;
+      right:14px;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      color:var(--dark);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      transition:.25s;
+    }
+    html[dir="rtl"] .celebration-close-x{right:auto;left:14px}
+    .celebration-close-x:hover{background:var(--dark);color:white}
+    .celebration-check{
+      position:relative;
+      z-index:1;
+      width:84px;
+      height:84px;
+      margin:0 auto 17px;
+      border-radius:30px;
+      background:linear-gradient(135deg,#059669,#10b981);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 20px 42px rgba(5,150,105,.28);
+      animation:checkPulse 1.2s ease infinite;
+    }
+    @keyframes checkPulse{
+      0%,100%{box-shadow:0 20px 42px rgba(5,150,105,.28),0 0 0 0 rgba(16,185,129,.32)}
+      50%{box-shadow:0 20px 42px rgba(5,150,105,.28),0 0 0 12px rgba(16,185,129,0)}
+    }
+    .celebration-card h2{
+      position:relative;
+      z-index:1;
+      color:var(--dark);
+      font-size:1.8rem;
+      font-weight:900;
+      margin-bottom:8px;
+      letter-spacing:-.4px;
+    }
+    .celebration-card p{
+      position:relative;
+      z-index:1;
+      color:var(--muted);
+      line-height:1.75;
+      font-weight:800;
+      margin:0 auto 18px;
+      max-width:360px;
+    }
+    .celebration-summary{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin:18px 0 20px;
+    }
+    .celebration-summary-item{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:13px 10px;
+    }
+    .celebration-summary-label{
+      display:block;
+      color:var(--muted);
+      font-size:.78rem;
+      font-weight:900;
+      margin-bottom:4px;
+    }
+    .celebration-summary-value{
+      display:block;
+      color:var(--dark);
+      font-size:1.05rem;
+      font-weight:900;
+      word-break:break-word;
+    }
+    .celebration-actions{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:4px;
+    }
+    .celebration-btn{
+      min-height:48px;
+      border-radius:17px;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:.25s;
+    }
+    .celebration-share{
+      background:var(--gradient);
+      color:white;
+      box-shadow:0 16px 32px rgba(109,40,217,.22);
+    }
+    .celebration-close{
+      background:#f8fafc;
+      color:var(--dark);
+      border:1px solid var(--line);
+    }
+    .celebration-btn:hover{transform:translateY(-2px)}
+    .confetti-piece{
+      position:fixed;
+      width:10px;
+      height:17px;
+      z-index:10007;
+      top:-24px;
+      border-radius:3px;
+      animation:confettiFall linear forwards;
+      pointer-events:none;
+    }
+    @keyframes confettiFall{
+      0%{transform:translate3d(0,-24px,0) rotate(0deg);opacity:1}
+      100%{transform:translate3d(var(--drift),110vh,0) rotate(780deg);opacity:0}
+    }
+    @media (max-width:560px){
+      .celebration-card{padding:32px 18px 20px;border-radius:30px}
+      .celebration-summary{grid-template-columns:1fr}
+      .celebration-actions{grid-template-columns:1fr}
+    }
+
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .hero-copy{min-height:auto}
+      .hero-panel{grid-template-columns:1fr 1fr}
+      .trust-row{grid-template-columns:1fr}
+    }
+    @media (max-width:560px){
+      body{padding-top:86px}
+      header{height:62px;top:10px;width:calc(100% - 18px);padding:0 10px}
+      .logo{font-size:1.15rem}
+      .logo-mark{width:32px;height:32px;border-radius:13px}
+      .menu-btn{width:42px;height:42px;border-radius:16px}
+      #login-button{min-height:42px;padding:0 16px}
+      .user-pill{padding:7px 10px;font-size:.78rem}
+      .container{padding:0 14px}
+      .hero-copy{padding:26px 20px;border-radius:28px}
+      .hero-title{font-size:2.35rem}
+      .hero-subtitle{font-size:.98rem}
+      .hero-actions a,.hero-actions button{width:100%}
+      .hero-panel{grid-template-columns:1fr}
+      .campaigns-grid{grid-template-columns:1fr}
+      .share-row{grid-template-columns:1fr}
+      .profile-stats-grid{grid-template-columns:1fr}
+      .section-title{font-size:1.55rem}
+      .side-drawer{padding:24px 18px}
+      .stats-grid{grid-template-columns:1fr}
+      .lang-ball{width:52px;height:52px;bottom:18px;right:18px}
+    }
+
+
+    .details-btn{
+      min-height:48px;
+      border-radius:17px;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:.25s;
+      background:#f5f3ff;
+      color:var(--primary);
+      border:1px solid #ddd6fe;
+    }
+    .details-btn:hover{background:var(--primary);color:white;transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+
+    .campaign-detail-modal{
+      align-items:flex-start;
+      overflow-y:auto;
+      padding:28px 18px;
+    }
+    .campaign-detail-content{
+      width:min(1120px,100%);
+      max-width:1120px;
+      text-align:start;
+      padding:0;
+      overflow:hidden;
+      border-radius:36px;
+    }
+    .detail-hero{
+      position:relative;
+      min-height:360px;
+      display:flex;
+      align-items:flex-end;
+      padding:28px;
+      color:white;
+      background:var(--gradient-2);
+      overflow:hidden;
+    }
+    .detail-hero-img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:.48;
+    }
+    .detail-hero-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(to bottom,rgba(15,23,42,.15),rgba(15,23,42,.88));
+    }
+    .detail-hero-content{position:relative;z-index:1;max-width:780px}
+    .detail-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      background:rgba(255,255,255,.13);
+      border:1px solid rgba(255,255,255,.20);
+      backdrop-filter:blur(12px);
+      border-radius:999px;
+      padding:8px 12px;
+      font-weight:900;
+      color:#ede9fe;
+      margin-bottom:12px;
+    }
+    .detail-title{font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.08;font-weight:900;letter-spacing:-1px;margin-bottom:12px}
+    .detail-subtitle{color:#dbeafe;line-height:1.75;font-weight:700;font-size:1.02rem}
+    .detail-body{
+      display:grid;
+      grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr);
+      gap:20px;
+      padding:22px;
+      background:#fff;
+    }
+    .detail-panel{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:26px;
+      padding:18px;
+    }
+    .detail-panel.white{background:white}
+    .detail-panel-title{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--dark);
+      font-weight:900;
+      font-size:1.06rem;
+      margin-bottom:12px;
+    }
+    .detail-description{
+      color:var(--muted);
+      line-height:1.9;
+      font-weight:700;
+      white-space:pre-line;
+    }
+    .detail-stats-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .detail-stat{
+      background:white;
+      border:1px solid var(--line);
+      border-radius:19px;
+      padding:13px;
+    }
+    .detail-stat-label{color:var(--muted);font-size:.78rem;font-weight:900}
+    .detail-stat-value{color:var(--dark);font-size:1.18rem;font-weight:900;margin-top:3px}
+    .detail-gallery{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+      gap:10px;
+    }
+    .detail-gallery img{
+      width:100%;
+      height:115px;
+      object-fit:cover;
+      border-radius:18px;
+      border:1px solid var(--line);
+      cursor:pointer;
+      transition:.25s;
+    }
+    .detail-gallery img:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+    .detail-video{
+      width:100%;
+      aspect-ratio:16/9;
+      border:0;
+      border-radius:20px;
+      background:#0f172a;
+    }
+    .detail-donors-list{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow-y:auto}
+    .detail-donor-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background:white;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:11px 12px;
+    }
+    .detail-donor-name{font-weight:900;color:var(--dark)}
+    .detail-donor-amount{font-weight:900;color:var(--success);background:var(--success-soft);border-radius:999px;padding:5px 10px;white-space:nowrap}
+    .detail-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .detail-amount-input{
+      width:100%;
+      height:50px;
+      border-radius:17px;
+      border:1px solid var(--line);
+      text-align:center;
+      outline:none;
+      font-weight:900;
+      font-size:1rem;
+    }
+    .detail-amount-input:focus{border-color:var(--primary-2);box-shadow:0 0 0 4px rgba(124,58,237,.10)}
+    .detail-close-top{position:absolute;top:18px;right:18px;z-index:3;background:rgba(255,255,255,.90)}
+    html[dir="rtl"] .detail-close-top{right:auto;left:18px}
+    .detail-empty{color:var(--muted);font-weight:800;background:white;border:1px dashed var(--line);border-radius:18px;padding:16px;text-align:center}
+
+
+    .celebration-modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:10006;
+      background:rgba(15,23,42,.74);
+      backdrop-filter:blur(11px);
+      -webkit-backdrop-filter:blur(11px);
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .celebration-card{
+      width:min(470px,100%);
+      background:rgba(255,255,255,.98);
+      border:1px solid rgba(255,255,255,.84);
+      border-radius:36px;
+      padding:34px 24px 24px;
+      text-align:center;
+      box-shadow:0 34px 100px rgba(15,23,42,.30);
+      position:relative;
+      overflow:hidden;
+      animation:celebrationPop .45s cubic-bezier(.2,.8,.2,1);
+    }
+    .celebration-card::before{
+      content:"";
+      position:absolute;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:linear-gradient(135deg,rgba(109,40,217,.16),rgba(192,38,211,.12));
+      top:-120px;
+      right:-100px;
+    }
+    html[dir="rtl"] .celebration-card::before{right:auto;left:-100px}
+    .celebration-card::after{
+      content:"";
+      position:absolute;
+      width:160px;
+      height:160px;
+      border-radius:50%;
+      background:rgba(5,150,105,.10);
+      bottom:-85px;
+      left:-70px;
+    }
+    html[dir="rtl"] .celebration-card::after{left:auto;right:-70px}
+    @keyframes celebrationPop{
+      from{transform:scale(.86) translateY(16px);opacity:0}
+      to{transform:scale(1) translateY(0);opacity:1}
+    }
+    .celebration-close-x{
+      position:absolute;
+      top:14px;
+      right:14px;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      color:var(--dark);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      transition:.25s;
+    }
+    html[dir="rtl"] .celebration-close-x{right:auto;left:14px}
+    .celebration-close-x:hover{background:var(--dark);color:white}
+    .celebration-check{
+      position:relative;
+      z-index:1;
+      width:84px;
+      height:84px;
+      margin:0 auto 17px;
+      border-radius:30px;
+      background:linear-gradient(135deg,#059669,#10b981);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 20px 42px rgba(5,150,105,.28);
+      animation:checkPulse 1.2s ease infinite;
+    }
+    @keyframes checkPulse{
+      0%,100%{box-shadow:0 20px 42px rgba(5,150,105,.28),0 0 0 0 rgba(16,185,129,.32)}
+      50%{box-shadow:0 20px 42px rgba(5,150,105,.28),0 0 0 12px rgba(16,185,129,0)}
+    }
+    .celebration-card h2{
+      position:relative;
+      z-index:1;
+      color:var(--dark);
+      font-size:1.8rem;
+      font-weight:900;
+      margin-bottom:8px;
+      letter-spacing:-.4px;
+    }
+    .celebration-card p{
+      position:relative;
+      z-index:1;
+      color:var(--muted);
+      line-height:1.75;
+      font-weight:800;
+      margin:0 auto 18px;
+      max-width:360px;
+    }
+    .celebration-summary{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin:18px 0 20px;
+    }
+    .celebration-summary-item{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:13px 10px;
+    }
+    .celebration-summary-label{
+      display:block;
+      color:var(--muted);
+      font-size:.78rem;
+      font-weight:900;
+      margin-bottom:4px;
+    }
+    .celebration-summary-value{
+      display:block;
+      color:var(--dark);
+      font-size:1.05rem;
+      font-weight:900;
+      word-break:break-word;
+    }
+    .celebration-actions{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:4px;
+    }
+    .celebration-btn{
+      min-height:48px;
+      border-radius:17px;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:.25s;
+    }
+    .celebration-share{
+      background:var(--gradient);
+      color:white;
+      box-shadow:0 16px 32px rgba(109,40,217,.22);
+    }
+    .celebration-close{
+      background:#f8fafc;
+      color:var(--dark);
+      border:1px solid var(--line);
+    }
+    .celebration-btn:hover{transform:translateY(-2px)}
+    .confetti-piece{
+      position:fixed;
+      width:10px;
+      height:17px;
+      z-index:10007;
+      top:-24px;
+      border-radius:3px;
+      animation:confettiFall linear forwards;
+      pointer-events:none;
+    }
+    @keyframes confettiFall{
+      0%{transform:translate3d(0,-24px,0) rotate(0deg);opacity:1}
+      100%{transform:translate3d(var(--drift),110vh,0) rotate(780deg);opacity:0}
+    }
+    @media (max-width:560px){
+      .celebration-card{padding:32px 18px 20px;border-radius:30px}
+      .celebration-summary{grid-template-columns:1fr}
+      .celebration-actions{grid-template-columns:1fr}
+    }
+
+    @media (max-width:900px){
+      .detail-body{grid-template-columns:1fr}
+      .detail-stats-grid{grid-template-columns:1fr}
+      .detail-hero{min-height:300px;padding:24px 18px}
+    }
+
+  
+    .pro-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 190px 190px;gap:10px;margin:0 0 20px}.pro-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 13px;box-shadow:var(--shadow-sm)}.pro-search input,.pro-toolbar select{width:100%;min-height:48px;border:0;background:#fff;outline:none;color:var(--text);font-weight:700}.pro-toolbar select{border:1px solid var(--line);border-radius:16px;padding:0 12px;box-shadow:var(--shadow-sm)}
+    .campaign-badges{position:absolute;right:14px;left:auto;top:14px;display:flex;gap:7px;z-index:2;flex-wrap:wrap;justify-content:flex-end}.campaign-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:999px;font-size:.75rem;font-weight:900;background:rgba(15,23,42,.82);color:white;backdrop-filter:blur(9px)}.campaign-badge.verified{background:rgba(5,150,105,.92)}.campaign-badge.status-completed{background:rgba(109,40,217,.92)}.campaign-badge.status-in_progress{background:rgba(217,119,6,.92)}
+    html[dir="rtl"] .campaign-badges{right:auto;left:14px;justify-content:flex-start}
+    .trust-row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.83rem;font-weight:800;margin:10px 0 2px;flex-wrap:wrap}.trust-dot{width:5px;height:5px;border-radius:50%;background:#cbd5e1}.anon-row{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--muted);font-size:.84rem;font-weight:700}.anon-row input{width:17px;height:17px;accent-color:var(--primary)}
+    .timeline{position:relative;padding-inline-start:22px}.timeline:before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:6px;width:2px;background:#ddd6fe}.timeline-entry{position:relative;padding:0 0 16px}.timeline-entry:before{content:"";position:absolute;inset-inline-start:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px #ede9fe}.timeline-entry strong{display:block;color:var(--dark)}.timeline-entry small{color:var(--muted)}.timeline-entry p{margin:5px 0 0;line-height:1.65;color:var(--text)}
+    .qr-box{display:flex;align-items:center;gap:14px;padding:14px;background:#f8fafc;border:1px solid var(--line);border-radius:16px;margin-top:12px}.qr-box>div:first-child{background:#fff;padding:8px;border-radius:10px}.receipt-pill{font-size:.76rem;color:var(--muted);word-break:break-all}
+    .history-status{display:inline-flex;margin-inline-start:8px;padding:3px 7px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:.72rem;font-weight:900}.history-status.completed{background:#ecfdf5;color:#047857}
+    @media(max-width:720px){.pro-toolbar{grid-template-columns:1fr}.campaign-badges{right:10px;left:auto;top:10px}html[dir="rtl"] .campaign-badges{right:auto;left:10px}}
+
+  
+/* ===== Donate Way V3: engagement, trust & notifications ===== */
+.notification-wrap{position:relative;display:inline-flex}.notification-btn,.transparency-btn{position:relative;border:1px solid var(--line);background:#fff;color:var(--dark);border-radius:14px;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:900;box-shadow:var(--shadow-sm)}.notification-btn:hover,.transparency-btn:hover{border-color:#c4b5fd;background:#faf5ff}.notification-dot{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:999px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:.68rem;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 4px}.notifications-panel{position:absolute;top:52px;right:0;width:min(390px,calc(100vw - 28px));max-height:540px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.18);z-index:120;display:none}.notifications-panel.open{display:block}.notif-head{position:sticky;top:0;background:#fff;z-index:1;padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.notif-head b{font-size:1rem}.notif-head button{border:0;background:none;color:var(--primary);font-weight:900;cursor:pointer}.notif-item{padding:13px 16px;border-bottom:1px solid #f1f5f9;display:grid;grid-template-columns:34px 1fr;gap:10px;cursor:pointer}.notif-item:hover{background:#fafafa}.notif-item.unread{background:#faf5ff}.notif-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ede9fe;color:var(--primary);font-weight:900}.notif-item b{display:block;font-size:.88rem}.notif-item p{margin:3px 0;color:var(--muted);font-size:.8rem;line-height:1.5}.notif-time{font-size:.7rem;color:#94a3b8}.notif-empty{padding:34px 18px;text-align:center;color:var(--muted)}html[dir=rtl] .notifications-panel{right:auto;left:0}html[dir=rtl] .notification-dot{right:auto;left:-5px}
+.urgent-badge{position:absolute;left:14px;bottom:14px;z-index:3;background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-radius:999px;padding:7px 10px;font-size:.75rem;font-weight:900;box-shadow:0 8px 25px #ef444455;display:inline-flex;align-items:center;gap:5px}.urgent-badge.expired{background:#475569}.favorite-fab{position:absolute;right:14px;bottom:14px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid #ffffffbb;background:#ffffffeb;color:#64748b;display:grid;place-items:center;cursor:pointer;font-size:1.05rem;box-shadow:0 8px 24px #0f172a24}.favorite-fab.active{color:#e11d48;background:#fff1f2}.favorite-fab:hover{transform:scale(1.05)}html[dir=rtl] .urgent-badge{left:auto;right:14px}html[dir=rtl] .favorite-fab{right:auto;left:14px}
+.milestones{display:grid;gap:8px;margin:12px 0}.milestone{border:1px solid var(--line);border-radius:13px;padding:10px 11px;background:#fff;display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center}.milestone.done{border-color:#a7f3d0;background:#ecfdf5}.milestone-lock{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#f1f5f9;color:#64748b;font-weight:900}.milestone.done .milestone-lock{background:#10b981;color:white}.milestone-copy b{display:block;font-size:.84rem}.milestone-copy small{color:var(--muted);font-size:.75rem}.milestone-amount{font-weight:900;color:var(--primary);font-size:.84rem}
+.v3-detail-section{margin:16px 0 0;padding:18px;background:#f8fafc;border:1px solid var(--line);border-radius:20px}.v3-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.v3-detail-head h3{margin:0;color:var(--dark)}.follow-btn{border:1px solid #fecdd3;background:#fff;color:#e11d48;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer}.follow-btn.active{background:#fff1f2}.support-list{display:grid;gap:9px}.support-msg{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px}.support-msg-head{display:flex;justify-content:space-between;gap:10px}.support-msg-head b{font-size:.85rem}.support-msg-head span{font-size:.76rem;color:var(--primary);font-weight:900}.support-msg p{margin:6px 0 0;color:#475569;font-size:.86rem;line-height:1.65}.countdown-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:15px;padding:12px;margin:10px 0}.countdown-card strong{color:#c2410c}.countdown-card span{font-size:.83rem;color:#9a3412;font-weight:800}
+.v3-modal{position:fixed;inset:0;background:#0f172a88;z-index:12050;display:none;align-items:center;justify-content:center;padding:18px}.v3-modal.open{display:flex}.v3-modal-card{background:#fff;border-radius:24px;width:min(720px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 30px 90px #0f172a55}.v3-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.v3-modal-head h2{margin:0}.v3-close{border:0;background:#f1f5f9;width:38px;height:38px;border-radius:12px;cursor:pointer;font-size:1.1rem}.support-compose textarea{width:100%;min-height:105px;border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical;outline:none}.support-compose textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #ede9fe}.support-compose .donate-btn{margin-top:10px;width:100%}
+.transparency-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.trans-stat{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:14px}.trans-stat strong{display:block;font-size:1.3rem;color:var(--primary)}.trans-stat span{font-size:.78rem;color:var(--muted);font-weight:800}.monthly-bars{display:grid;gap:9px;margin-top:15px}.month-row{display:grid;grid-template-columns:90px 1fr 82px;gap:9px;align-items:center;font-size:.8rem}.month-track{height:9px;border-radius:999px;background:#ede9fe;overflow:hidden}.month-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#c026d3);border-radius:999px}.evidence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.evidence-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.evidence-card img{width:100%;height:120px;object-fit:cover}.evidence-card div{padding:9px;font-size:.78rem;font-weight:800}
+.profile-v3{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}.badge-grid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.achievement{padding:7px 9px;border-radius:999px;background:#f1f5f9;color:#64748b;font-size:.75rem;font-weight:900}.achievement.earned{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}.favorites-list{display:grid;gap:8px;margin-top:10px}.favorite-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#f8fafc;border-radius:12px}.favorite-row button{border:0;background:#ede9fe;color:#6d28d9;border-radius:9px;padding:7px 9px;font-weight:900;cursor:pointer}.privacy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.82rem;color:var(--muted);font-weight:800;margin-top:10px}.privacy-row input{width:18px;height:18px;accent-color:var(--primary)}
+.milestone-toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:300;background:#0f172a;color:#fff;border-radius:16px;padding:13px 18px;box-shadow:0 18px 50px #0f172a55;display:none;text-align:center;font-weight:900}.milestone-toast.show{display:block;animation:popIn .28s ease}.urgent-filter-active{outline:2px solid #fb7185!important;background:#fff1f2!important}
+@media(max-width:760px){.transparency-btn span{display:none}.transparency-grid{grid-template-columns:1fr 1fr}.evidence-grid{grid-template-columns:1fr 1fr}.notifications-panel{position:fixed;top:70px;left:14px!important;right:14px!important;width:auto}.month-row{grid-template-columns:70px 1fr 66px}.urgent-badge{bottom:10px}.favorite-fab{bottom:10px}}
+
+</style>
+</head>
+
+<body>
+  <div id="custom-alert"></div>
+  <div id="drawer-overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+
+  <div id="side-drawer" class="side-drawer">
+    <button class="drawer-close" type="button" onclick="closeDrawer()" aria-label="Close menu" title="Close">×</button>
+    <h2 class="drawer-title">
+      <span class="live-indicator"></span>
+      <span data-i18n="drawer_stats_title">Platform stats</span>
+    </h2>
+
+    <div class="stats-card">
+      <div class="stats-main">
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="stats_total_donations">Total donations</span>
+          <span id="total-pi-stats" class="stat-value">0.00 π</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label" data-i18n="stats_total_campaigns">Campaigns</span>
+          <span id="total-campaigns-stats" class="stat-value">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="drawer-metric">
+        <div class="metric-label" data-i18n="stats_donors">Donors</div>
+        <div id="stats-donors-count" class="metric-value">0</div>
+      </div>
+      <div class="drawer-metric">
+        <div class="metric-label" data-i18n="stats_average">Average</div>
+        <div id="stats-average-donation" class="metric-value">0.00 π</div>
+      </div>
+      <div class="drawer-metric">
+        <div class="metric-label" data-i18n="stats_last">Latest donation</div>
+        <div id="stats-last-donation" class="metric-value">-</div>
+      </div>
+      <div class="drawer-metric">
+        <div class="metric-label" data-i18n="stats_top">Top donor</div>
+        <div id="stats-top-donor" class="metric-value">-</div>
+      </div>
+    </div>
+
+    <div class="drawer-progress">
+      <div class="drawer-progress-head">
+        <span data-i18n="stats_total_progress">Total progress</span>
+        <span id="stats-progress-text">0%</span>
+      </div>
+      <div class="drawer-progress-track">
+        <div id="stats-progress-fill" class="drawer-progress-fill"></div>
+      </div>
+    </div>
+
+    <h3 class="drawer-title" style="font-size:1.08rem;margin-top:20px;">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="drawer_donors_title">All donors log</span>
+    </h3>
+    <div id="all-donors-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <div id="image-modal" class="modal" onclick="closeImage()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="close-modal" onclick="closeImage()" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <h3 id="modal-title" style="margin-bottom:15px;color:var(--dark);font-weight:900;" data-i18n="modal_title_default">Your donation impact</h3>
+      <img id="modal-img-src" src="" class="modal-img" alt="Donation impact">
+    </div>
+  </div>
+
+
+
+  <div id="campaign-detail-modal" class="modal campaign-detail-modal" onclick="closeCampaignDetails()">
+    <div class="modal-content campaign-detail-content" onclick="event.stopPropagation()">
+      <button class="close-modal detail-close-top" onclick="closeCampaignDetails()" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div id="campaign-detail-content"></div>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal" onclick="closeProfile()">
+    <div class="modal-content profile-modal-content" onclick="event.stopPropagation()">
+      <button class="close-modal" onclick="closeProfile()" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      <div class="profile-avatar" id="prof-avatar">U</div>
+      <h2 style="color:var(--dark);margin-bottom:5px;font-weight:900;"><span id="profile-username">@username</span></h2>
+      <div style="font-size:.9rem;color:var(--muted);margin-bottom:10px;font-weight:800;" data-i18n="profile_title">My profile</div>
+      <div id="profile-badge" class="donor-badge badge-blue" style="justify-content:center;margin:0 auto 8px;width:max-content;">
+        <span class="badge-dot"></span>
+        <span data-i18n="badge_new">New supporter</span>
+      </div>
+
+      <div class="profile-stats-grid">
+        <div class="profile-stat-box">
+          <div class="profile-stat-value" id="prof-total">0.00 π</div>
+          <div class="profile-stat-label" data-i18n="profile_total">Total donated</div>
+        </div>
+        <div class="profile-stat-box">
+          <div class="profile-stat-value" id="prof-camps">0</div>
+          <div class="profile-stat-label" data-i18n="profile_campaigns">Campaigns helped</div>
+        </div>
+        <div class="profile-stat-box" style="grid-column:1 / -1;">
+          <div class="profile-stat-value" id="prof-rank">-</div>
+          <div class="profile-stat-label" data-i18n="profile_rank">Global rank</div>
+        </div>
+      </div>
+
+      <div id="profile-v3" class="profile-v3"></div><h3 style="margin:15px 0 10px;color:var(--dark);font-size:1.08rem;text-align:center;font-weight:900;" data-i18n="profile_history">Donation history</h3>
+      <div id="prof-history" class="history-list"></div>
+    </div>
+  </div>
+
+  
+<div id="support-modal" class="v3-modal" onclick="if(event.target===this)closeSupportPrompt()"><div class="v3-modal-card" style="max-width:520px"><div class="v3-modal-head"><h2 id="support-title">Leave a support message</h2><button class="v3-close" onclick="closeSupportPrompt()">✕</button></div><div class="support-compose"><p id="support-help" style="color:var(--muted);line-height:1.7"></p><textarea id="support-message" maxlength="280"></textarea><button class="donate-btn" onclick="submitSupportMessage()" id="support-submit">Publish message</button><button class="details-btn" style="width:100%;margin-top:8px" onclick="closeSupportPrompt()" id="support-skip">Skip</button></div></div></div>
+
+<div id="milestone-toast" class="milestone-toast"></div>
+
+  <header>
+    <div class="header-right">
+      <button class="menu-btn" onclick="toggleDrawer()" aria-label="Open menu">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+      <div class="logo" onclick="location.reload()">
+        <span class="logo-mark">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.33-8.6C.74 8.88 2.73 5 6.58 5c2.17 0 3.5 1.2 4.18 2.13C11.44 6.2 12.77 5 14.94 5c3.85 0 5.84 3.88 3.91 7.4C16.52 16.65 12 21 12 21Z"/></svg>
+        </span>
+        <span>Donate Way</span>
+      </div>
+    </div>
+
+    <div class="auth-section">
+      <button id="login-button" onclick="login()">
+        <span data-i18n="btn_login">Login</span>
+      </button>
+      <div id="user-pill" class="user-pill" onclick="openProfile()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="username-display"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="m9 12 2 2 4-5"/></svg>
+          <span data-i18n="hero_badge">Verified giving with Pi</span>
+        </div>
+        <h1 class="hero-title" data-i18n="hero_title">Your gift today... a new life tomorrow</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Choose a trusted campaign, donate in seconds, and follow the impact of every contribution through transparent progress and donor records.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#campaigns-container">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <span data-i18n="hero_cta">Start donating</span>
+          </a>
+          <button class="secondary-link" type="button" onclick="toggleDrawer()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span data-i18n="hero_stats_btn">View platform stats</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="mini-stat">
+          <div class="mini-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="mini-value" id="hero-total-pi">0.00 π</div>
+          <div class="mini-label" data-i18n="hero_total_label">Total raised</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <div class="mini-value" id="hero-campaigns-count">0</div>
+          <div class="mini-label" data-i18n="hero_campaigns_label">Active campaigns</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-row">
+      <div class="trust-card">
+        <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="m9 12 2 2 4-5"/></svg></span>
+        <div>
+          <strong data-i18n="feature_secure_title">Secure Pi payments</strong>
+          <p data-i18n="feature_secure_desc">Payments are handled through the Pi SDK flow with server approval and completion.</p>
+        </div>
+      </div>
+
+      <div class="trust-card">
+        <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+        <div>
+          <strong data-i18n="feature_progress_title">Live campaign progress</strong>
+          <p data-i18n="feature_progress_desc">Each campaign shows current donations, goals, and progress percentage.</p>
+        </div>
+      </div>
+
+      <div class="trust-card">
+        <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+        <div>
+          <strong data-i18n="feature_impact_title">Impact gallery</strong>
+          <p data-i18n="feature_impact_desc">Campaigns can display result images so donors see how their help matters.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="campaigns_title">Donation campaigns</h2>
+          <p class="section-desc" data-i18n="campaigns_desc">Filter by cause and support the campaign closest to your heart.</p>
+        </div>
+      </div>
+
+      <div class="filter-container">
+        <button class="filter-btn active" onclick="filterCampaigns('all', this)" data-i18n="filter_all">All</button>
+        <button class="filter-btn" onclick="filterCampaigns('health', this)" data-i18n="filter_health">Health</button>
+        <button class="filter-btn" onclick="filterCampaigns('education', this)" data-i18n="filter_education">Education</button>
+        <button class="filter-btn" onclick="filterCampaigns('food', this)" data-i18n="filter_food">Food</button>
+        <button class="filter-btn" onclick="filterCampaigns('emergency', this)" data-i18n="filter_emergency">Emergency</button>
+      </div>
+
+      <div id="main-loader" class="loader"></div>
+      <div class="pro-toolbar" id="pro-toolbar">
+        <div class="pro-search"><span>⌕</span><input id="campaign-search" type="search" placeholder="Search campaigns..." oninput="setCampaignSearch(this.value)"></div>
+        <select id="campaign-status-filter" onchange="setStatusFilter(this.value)">
+          <option value="all">All statuses</option><option value="active">Active</option><option value="funded">Funded</option><option value="in_progress">In progress</option><option value="completed">Completed</option>
+        </select>
+        <select id="campaign-sort" onchange="setCampaignSort(this.value)">
+          <option value="default">Recommended</option><option value="newest">Newest</option><option value="progress">Closest to goal</option><option value="raised">Most funded</option>
+        </select>
+      </div>
+      <div class="campaigns-grid" id="campaigns-container"></div>
+    </section>
+
+    <div class="heroes-section">
+      <h2 data-i18n="heroes_title">Top donors</h2>
+      <p data-i18n="heroes_desc">A clean honor board for people making a real difference.</p>
+      <div id="heroes-container" class="heroes-list"></div>
+    </div>
+  </main>
+
+
+  <div id="celebration-modal" class="celebration-modal" onclick="closeCelebration()">
+    <div class="celebration-card" onclick="event.stopPropagation()">
+      <button class="celebration-close-x" onclick="closeCelebration()" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      <div class="celebration-check">
+        <svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;"><path d="m5 12 5 5L20 7"/></svg>
+      </div>
+
+      <h2 id="celebration-title">Thank you!</h2>
+      <p id="celebration-message">Your donation has been completed successfully.</p>
+
+      <div class="celebration-summary">
+        <div class="celebration-summary-item">
+          <span class="celebration-summary-label" data-i18n="celebration_donor">Donor</span>
+          <span id="celebration-donor" class="celebration-summary-value">-</span>
+        </div>
+        <div class="celebration-summary-item">
+          <span class="celebration-summary-label" data-i18n="celebration_amount">Amount</span>
+          <span id="celebration-amount" class="celebration-summary-value">0 π</span>
+        </div>
+        <div class="celebration-summary-item" style="grid-column:1 / -1;">
+          <span class="celebration-summary-label" data-i18n="celebration_campaign">Campaign</span>
+          <span id="celebration-campaign" class="celebration-summary-value">-</span>
+        </div>
+      </div>
+
+      <div class="celebration-actions">
+        <button class="celebration-btn celebration-share" onclick="shareLastDonation()">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
+          <span id="celebration-share-label">Share</span>
+        </button>
+        <button class="celebration-btn celebration-close" onclick="closeCelebration()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="celebration-close-label">Close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <button class="lang-ball" id="lang-ball" onclick="toggleLanguage()" aria-label="Toggle Language">
+    <span id="lang-ball-label">AR</span>
+  </button>
+
+  <script src="/certificate-pdf.js"></script>
+  <script>
+
+    // All database traffic goes through Vercel backend. No Supabase URL/key is exposed here.
+    class ApiQueryBuilder {
+      constructor(endpoint, table){ this.endpoint=endpoint; this.q={table,op:'select',columns:'*',filters:[],orders:[],limit:null,single:false}; }
+      select(columns='*'){ this.q.columns=columns; return this; }
+      eq(column,value){ this.q.filters.push({type:'eq',column,value}); return this; }
+      in(column,values){ this.q.filters.push({type:'in',column,values}); return this; }
+      order(column,opts={}){ this.q.orders.push({column,ascending:opts.ascending!==false}); return this; }
+      limit(value){ this.q.limit=Number(value); return this; }
+      single(){ this.q.single=true; return this; }
+      insert(rows){ this.q.op='insert'; this.q.values=rows; return this; }
+      update(values){ this.q.op='update'; this.q.values=values; return this; }
+      delete(){ this.q.op='delete'; return this; }
+      upsert(values,opts={}){ this.q.op='upsert'; this.q.values=values; this.q.onConflict=opts.onConflict||null; return this; }
+      async execute(){
+        try{
+          const r=await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...this.q,accessToken:piAccessToken||null})});
+          const body=await r.json().catch(()=>({}));
+          if(!r.ok) return {data:null,error:{message:body.error||'Backend request failed'}};
+          return {data:body.data,error:null};
+        }catch(e){ return {data:null,error:{message:e.message||'Network error'}}; }
+      }
+      then(resolve,reject){ return this.execute().then(resolve,reject); }
+    }
+    const _supabase={from:(table)=>new ApiQueryBuilder('/api/data',table)};
+
+    const Pi = window.Pi;
+
+    let currentUser = null;
+    let piAccessToken = null;
+    let piSdkAuthenticated = false;
+    const PI_PAYMENT_GRANTED_KEY = 'dw_pi_payments_granted_v1';
+    let campaigns = [];
+    let campaignSearch = "";
+    let campaignStatusFilter = "all";
+    let campaignSort = "default";
+    let campaignTimelines = {};
+    let globalDonorStats = [];
+    let currentLang = 'en';
+    let currentCategory = 'all';
+    let lastDonationShare = null;
+
+    const ICONS = {
+      category: '<svg class="icon" viewBox="0 0 24 24"><path d="M20.59 13.41 11 3.83A2.83 2.83 0 0 0 9 3H4a1 1 0 0 0-1 1v5c0 .75.3 1.47.83 2l9.58 9.59a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.83Z"/><path d="M7.5 7.5h.01"/></svg>',
+      updates: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>',
+      donate: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.33-8.6C.74 8.88 2.73 5 6.58 5c2.17 0 3.5 1.2 4.18 2.13C11.44 6.2 12.77 5 14.94 5c3.85 0 5.84 3.88 3.91 7.4C16.52 16.65 12 21 12 21Z"/></svg>',
+      image: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+      share: '<svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>',
+      copy: '<svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      details: '<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>',
+      video: '<svg class="icon" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+      users: '<svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+    };
+
+    const I18N = {
+      en: {
+        drawer_stats_title: "Platform stats",
+        stats_total_donations: "Total donations",
+        stats_total_campaigns: "Campaigns",
+        stats_donors: "Donors",
+        stats_average: "Average",
+        stats_last: "Latest donation",
+        stats_top: "Top donor",
+        stats_total_progress: "Total progress",
+        drawer_donors_title: "All donors log",
+        modal_title_default: "Your donation impact",
+        modal_impact_prefix: "Donation impact: ",
+        msg_impact_soon: "Impact images will be available soon.",
+        btn_login: "Login",
+        hero_badge: "Verified giving with Pi",
+        hero_title: "Your gift today... a new life tomorrow",
+        hero_subtitle: "Choose a trusted campaign, donate in seconds, and follow the impact of every contribution through transparent progress and donor records.",
+        hero_cta: "Start donating",
+        hero_stats_btn: "View platform stats",
+        hero_total_label: "Total raised",
+        hero_campaigns_label: "Active campaigns",
+        feature_secure_title: "Secure Pi payments",
+        feature_secure_desc: "Payments are handled through the Pi SDK flow with server approval and completion.",
+        feature_progress_title: "Live campaign progress",
+        feature_progress_desc: "Each campaign shows current donations, goals, and progress percentage.",
+        feature_impact_title: "Impact gallery",
+        feature_impact_desc: "Campaigns can display result images so donors see how their help matters.",
+        campaigns_title: "Donation campaigns",
+        campaigns_desc: "Filter by cause and support the campaign closest to your heart.",
+        heroes_title: "Top donors",
+        heroes_desc: "A clean honor board for people making a real difference.",
+        rank_label: "Rank",
+        label_goal: "Goal:",
+        label_raised: "Raised",
+        label_remaining: "Remaining",
+        label_completed: "Completed",
+        updates_title: "Campaign updates",
+        update_default_1: "Campaign is open for support.",
+        update_default_2: "Donations are tracked live on the platform.",
+        btn_donate_now: "Donate now",
+        btn_connecting: "Connecting...",
+        btn_done: "Donated",
+        btn_view_impact: "View impact",
+        btn_details: "Campaign details",
+        details_about: "About this campaign",
+        details_gallery: "Gallery",
+        details_video: "Campaign video",
+        details_donors: "Recent donors",
+        details_no_description: "No full description has been added yet.",
+        details_no_gallery: "No gallery images yet.",
+        details_no_donors: "No donations for this campaign yet.",
+        btn_share: "Share",
+        btn_copy: "Copy link",
+        placeholder_amount: "0.00",
+        msg_login_first: "Please login first.",
+        msg_valid_amount: "Enter a valid amount.",
+        msg_use_pi_browser: "Please use Pi Browser.",
+        msg_thanks: "Thank you!",
+        msg_pay_error: "Payment error occurred.",
+        msg_no_donations: "No donations yet.",
+        msg_no_campaigns: "No campaigns in this category yet.",
+        msg_link_copied: "Campaign link copied.",
+        memo_prefix: "Donation for: ",
+        share_text: "Support this campaign on Donate Way:",
+        celebration_title: "Thank you, {username}!",
+        celebration_message: "Your donation was completed successfully. You are now part of this campaign’s impact.",
+        celebration_donor: "Donor",
+        celebration_amount: "Amount",
+        celebration_campaign: "Campaign",
+        celebration_share_btn: "I supported this",
+        celebration_close: "Close",
+        celebration_share: "I just donated {amount}π to {campaign} on Donate Way.",
+        profile_title: "My profile",
+        profile_total: "Total donated",
+        profile_campaigns: "Campaigns helped",
+        profile_rank: "Global rank",
+        profile_history: "Donation history",
+        badge_new: "New supporter",
+        badge_kind: "Kind supporter",
+        badge_champion: "Giving champion",
+        badge_legend: "Impact legend",
+        filter_all: "All",
+        filter_health: "Health",
+        filter_education: "Education",
+        filter_food: "Food",
+        filter_emergency: "Emergency"
+      },
+      ar: {
+        drawer_stats_title: "إحصائيات المنصة",
+        stats_total_donations: "إجمالي التبرعات",
+        stats_total_campaigns: "عدد الحملات",
+        stats_donors: "المتبرعون",
+        stats_average: "متوسط التبرع",
+        stats_last: "آخر تبرع",
+        stats_top: "أكبر متبرع",
+        stats_total_progress: "إجمالي التقدم",
+        drawer_donors_title: "سجل جميع المتبرعين",
+        modal_title_default: "أثر تبرعكم",
+        modal_impact_prefix: "أثر تبرعكم: ",
+        msg_impact_soon: "سيتم رفع صور الأثر قريباً",
+        btn_login: "دخول",
+        hero_badge: "تبرع موثّق باستخدام Pi",
+        hero_title: "عطاؤك اليوم.. حياة جديدة لغيرك غداً",
+        hero_subtitle: "اختر حملة موثوقة، تبرع خلال ثوانٍ، وتابع أثر مساهمتك من خلال تقدم واضح وسجل شفاف للمتبرعين.",
+        hero_cta: "ابدأ التبرع",
+        hero_stats_btn: "عرض إحصائيات المنصة",
+        hero_total_label: "إجمالي ما تم جمعه",
+        hero_campaigns_label: "حملات نشطة",
+        feature_secure_title: "مدفوعات Pi آمنة",
+        feature_secure_desc: "تتم المدفوعات عبر Pi SDK مع موافقة وإكمال من الخادم.",
+        feature_progress_title: "تقدم مباشر للحملات",
+        feature_progress_desc: "كل حملة تعرض المبلغ الحالي والهدف ونسبة الإنجاز.",
+        feature_impact_title: "معرض أثر التبرع",
+        feature_impact_desc: "يمكن للحملات عرض صور النتائج حتى يرى المتبرع أثر مساهمته.",
+        campaigns_title: "حملات التبرع",
+        campaigns_desc: "صفّي الحملات حسب المجال وادعم الأقرب لقلبك.",
+        heroes_title: "قائمة أبطال الخير",
+        heroes_desc: "لوحة شرف أنيقة لأشخاص يصنعون أثراً حقيقياً.",
+        rank_label: "مركز",
+        label_goal: "الهدف:",
+        label_raised: "تم جمع",
+        label_remaining: "المتبقي",
+        label_completed: "مكتمل",
+        updates_title: "تحديثات الحملة",
+        update_default_1: "الحملة مفتوحة لاستقبال الدعم.",
+        update_default_2: "يتم تتبع التبرعات مباشرة على المنصة.",
+        btn_donate_now: "تبرع الآن",
+        btn_connecting: "جاري الاتصال...",
+        btn_done: "تم التبرع",
+        btn_view_impact: "مشاهدة الأثر",
+        btn_details: "تفاصيل الحملة",
+        details_about: "عن هذه الحملة",
+        details_gallery: "معرض الصور",
+        details_video: "فيديو الحملة",
+        details_donors: "آخر المتبرعين",
+        details_no_description: "لم يتم إضافة وصف كامل للحملة بعد.",
+        details_no_gallery: "لا توجد صور إضافية حالياً.",
+        details_no_donors: "لا توجد تبرعات لهذه الحملة حتى الآن.",
+        btn_share: "مشاركة",
+        btn_copy: "نسخ الرابط",
+        placeholder_amount: "0.00",
+        msg_login_first: "سجل دخولك أولاً",
+        msg_valid_amount: "أدخل مبلغاً صحيحاً",
+        msg_use_pi_browser: "استخدم متصفح Pi",
+        msg_thanks: "شكراً لك!",
+        msg_pay_error: "حدث خطأ في الدفع",
+        msg_no_donations: "لا توجد تبرعات حتى الآن.",
+        msg_no_campaigns: "لا توجد حملات في هذا التصنيف حالياً.",
+        msg_link_copied: "تم نسخ رابط الحملة.",
+        memo_prefix: "تبرع لـ: ",
+        share_text: "ادعم هذه الحملة على Donate Way:",
+        celebration_title: "شكراً يا {username}!",
+        celebration_message: "تم تبرعك بنجاح. أنت الآن جزء من أثر هذه الحملة.",
+        celebration_donor: "المتبرع",
+        celebration_amount: "المبلغ",
+        celebration_campaign: "الحملة",
+        celebration_share_btn: "أنا دعمت الحملة",
+        celebration_close: "إغلاق",
+        celebration_share: "أنا تبرعت بقيمة {amount}π لحملة {campaign} على Donate Way.",
+        profile_title: "ملفي الشخصي",
+        profile_total: "إجمالي تبرعاتي",
+        profile_campaigns: "حملات دعمتها",
+        profile_rank: "تصنيفي العالمي",
+        profile_history: "سجل تبرعاتي",
+        badge_new: "داعم جديد",
+        badge_kind: "داعم كريم",
+        badge_champion: "بطل العطاء",
+        badge_legend: "صانع أثر",
+        filter_all: "الكل",
+        filter_health: "صحة",
+        filter_education: "تعليم",
+        filter_food: "إطعام",
+        filter_emergency: "طوارئ"
+      }
+    };
+
+    function t(key){
+      return (I18N[currentLang] && I18N[currentLang][key]) ? I18N[currentLang][key] : key;
+    }
+
+    function escapeHtml(value){
+      return String(value ?? '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+    }
+
+    function categoryLabel(category){
+      const map = {
+        health: t('filter_health'),
+        education: t('filter_education'),
+        food: t('filter_food'),
+        emergency: t('filter_emergency')
+      };
+      return map[category] || t('filter_all');
+    }
+
+    function donorBadge(total){
+      const amount = parseFloat(total || 0);
+      if(amount >= 100) return { label:t('badge_legend'), cls:'badge-gold' };
+      if(amount >= 30) return { label:t('badge_champion'), cls:'badge-hero' };
+      if(amount > 0) return { label:t('badge_kind'), cls:'badge-green' };
+      return { label:t('badge_new'), cls:'badge-blue' };
+    }
+
+    function getCampaignUpdates(c){
+      let updates = [];
+      if(Array.isArray(c.updates)) updates = c.updates;
+      else if(typeof c.updates === 'string'){
+        try{
+          const parsed = JSON.parse(c.updates);
+          updates = Array.isArray(parsed) ? parsed : [c.updates];
+        }catch(e){
+          updates = c.updates.split('|').map(x => x.trim()).filter(Boolean);
+        }
+      }
+      if(c.latest_update) updates.unshift(c.latest_update);
+      if(c.update_text) updates.unshift(c.update_text);
+      updates = updates.filter(Boolean).slice(0,2);
+      if(updates.length === 0) updates = [t('update_default_1'), t('update_default_2')];
+      return updates;
+    }
+
+
+    function parseCampaignGallery(c){
+      let gallery = [];
+      if(Array.isArray(c.gallery)) gallery = c.gallery;
+      else if(typeof c.gallery === 'string'){
+        try{
+          const parsed = JSON.parse(c.gallery);
+          gallery = Array.isArray(parsed) ? parsed : [c.gallery];
+        }catch(e){
+          gallery = c.gallery.split('|').map(x => x.trim()).filter(Boolean);
+        }
+      }
+      if(c.image_url) gallery.unshift(c.image_url);
+      if(c.result_image_url) gallery.push(c.result_image_url);
+      return [...new Set(gallery.filter(Boolean))].slice(0,8);
+    }
+
+    function videoEmbedUrl(url){
+      if(!url) return '';
+      const value = String(url).trim();
+      if(value.includes('youtube.com/watch?v=')) return value.replace('watch?v=', 'embed/').split('&')[0];
+      if(value.includes('youtu.be/')) return 'https://www.youtube.com/embed/' + value.split('youtu.be/')[1].split('?')[0];
+      return value;
+    }
+
+    async function getCampaignDonors(campaignId){
+      try{
+        const { data } = await _supabase.from('donations')
+          .select('username, amount, is_anonymous')
+          .eq('campaign_id', campaignId)
+          .order('id', { ascending:false })
+          .limit(8);
+        return data || [];
+      }catch(e){
+        return [];
+      }
+    }
+
+    function campaignUrl(id){
+      const base = window.location.href.split('#')[0];
+      return `${base}#campaign-${id}`;
+    }
+
+    function applyLanguage(){
+      const html = document.documentElement;
+      html.lang = currentLang;
+      html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      document.getElementById('lang-ball-label').textContent = currentLang === 'en' ? 'AR' : 'EN';
+      renderCamps();
+      renderHeroes(globalDonorStats.slice(0,5));
+      updateHeroStats();
+      updateProfileBadgePreview();
+    }
+
+    function toggleLanguage(){
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      applyLanguage();
+    }
+
+    function filterCampaigns(category, btnElement){
+      currentCategory = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      if(btnElement) btnElement.classList.add('active');
+      renderCamps();
+    }
+
+    function toEnglishDigits(value=''){
+      return String(value)
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/٫/g, '.').replace(/٬/g, '');
+    }
+
+    function normalizeAmountValue(value=''){
+      let v=toEnglishDigits(value).replace(/,/g,'.').replace(/[^0-9.]/g,'');
+      const dot=v.indexOf('.');
+      if(dot!==-1) v=v.slice(0,dot+1)+v.slice(dot+1).replace(/\./g,'');
+      const [whole='',fraction='']=v.split('.');
+      const cleanWhole=whole.replace(/^0+(?=\d)/,'') || (v.startsWith('.')?'0':whole);
+      return dot===-1?cleanWhole:`${cleanWhole}.${fraction.slice(0,8)}`;
+    }
+
+    function normalizeAmountInput(input){
+      if(!input)return;
+      const next=normalizeAmountValue(input.value);
+      if(input.value!==next)input.value=next;
+    }
+
+    function getDonationAmount(input){
+      normalizeAmountInput(input);
+      const n=Number(input?.value);
+      return Number.isFinite(n)?n:0;
+    }
+
+    function setQuickAmount(campaignId, amount){
+      const input=document.getElementById(`in-${campaignId}`);
+      if(input)input.value=String(Number(amount));
+    }
+
+    const PI_AUTH_TIMEOUT_MS = 25000;
+    let piSdkInitialized = false;
+    let paymentPermissionReadyAt = 0;
+
+    function initPiSdk(){
+      if(piSdkInitialized) return true;
+      if(!window.Pi || typeof window.Pi.init !== 'function') return false;
+      try{
+        window.Pi.init({ version:'2.0' });
+        piSdkInitialized = true;
+        return true;
+      }catch(e){
+        console.error('Pi SDK init failed:', e);
+        return false;
+      }
+    }
+
+    function piAuthWithTimeout(scopes){
+      if(!initPiSdk() || typeof window.Pi.authenticate !== 'function'){
+        return Promise.reject(new Error('PI_SDK_UNAVAILABLE'));
+      }
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('PI_AUTH_TIMEOUT')), PI_AUTH_TIMEOUT_MS);
+      });
+      return Promise.race([
+        window.Pi.authenticate(scopes, onIncompletePaymentFound),
+        timeout
+      ]).finally(() => clearTimeout(timer));
+    }
+
+    async function syncVerifiedPiUser(auth){
+      if(!auth?.accessToken) throw new Error('PI_TOKEN_MISSING');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      let syncRes;
+      try{
+        syncRes = await fetch('/api/pi-user', {
+          method:'POST',
+          credentials:'include',
+          cache:'no-store',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({accessToken:auth.accessToken}),
+          signal:controller.signal
+        });
+      }catch(e){
+        if(e?.name === 'AbortError') throw new Error('PI_USER_SYNC_TIMEOUT');
+        throw e;
+      }finally{ clearTimeout(timer); }
+      const body = await syncRes.json().catch(()=>({}));
+      if(!syncRes.ok) throw new Error(body.error || 'PI_BACKEND_VERIFY_FAILED');
+      piAccessToken = auth.accessToken;
+      piSdkAuthenticated = true;
+      currentUser = {
+        uid: body?.user?.pi_uid || auth?.user?.uid,
+        username: body?.user?.username || auth?.user?.username || 'Pi User'
+      };
+      await flushIncompletePayments();
+      return currentUser;
+    }
+
+    async function ensurePaymentPermission(){
+      // A previous localStorage flag is not proof that the CURRENT access token has the payments scope.
+      // Require a payments-scoped authenticate at least once for this page/session.
+      if(piSdkAuthenticated && piAccessToken && currentUser && paymentPermissionReadyAt>0) return true;
+      const auth = await piAuthWithTimeout(['username','payments']);
+      await syncVerifiedPiUser(auth);
+      paymentPermissionReadyAt = Date.now();
+      localStorage.setItem(PI_PAYMENT_GRANTED_KEY,'1');
+      return true;
+    }
+
+    async function restorePiSession(){
+      try{
+        const r=await fetch('/api/pi-user',{credentials:'include',cache:'no-store'});
+        if(!r.ok)return false;
+        const body=await r.json();
+        if(!body?.user?.pi_uid)return false;
+        currentUser={uid:body.user.pi_uid,username:body.user.username||'Pi User'};
+        const loginButton=document.getElementById('login-button');
+        if(loginButton)loginButton.style.display='none';
+        const pill=document.getElementById('user-pill');if(pill)pill.style.display='flex';
+        const name=document.getElementById('username-display');if(name)name.textContent=currentUser.username;
+        // Restore the Pi SDK context silently. Previously granted scopes should not be requested again.
+        const scopes=localStorage.getItem(PI_PAYMENT_GRANTED_KEY)==='1'?['username','payments']:['username'];
+        piAuthWithTimeout(scopes).then(async auth=>{piAccessToken=auth?.accessToken||null;piSdkAuthenticated=!!piAccessToken;if(piAccessToken&&scopes.includes('payments'))paymentPermissionReadyAt=Date.now();if(piAccessToken)await flushIncompletePayments();}).catch(()=>{});
+        return true;
+      }catch(e){return false}
+    }
+
+    let pendingIncompletePayments = [];
+
+    async function postPiPaymentAction(url,payload){
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},cache:'no-store',body:JSON.stringify(payload)});
+      const body=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(body?.error||body?.message||`Payment server error (${r.status})`);
+      return body;
+    }
+
+    async function completeIncompletePayment(payment){
+      const txid=payment?.transaction?.txid;
+      if(!payment?.identifier||!txid||!piAccessToken)return false;
+      await postPiPaymentAction('/api/pi-complete',{paymentId:payment.identifier,txid,accessToken:piAccessToken,isAnonymous:false});
+      return true;
+    }
+
+    async function flushIncompletePayments(){
+      if(!piAccessToken||!pendingIncompletePayments.length)return;
+      const pending=[...pendingIncompletePayments];
+      pendingIncompletePayments=[];
+      for(const payment of pending){
+        try{await completeIncompletePayment(payment)}catch(e){
+          console.error('Error completing pending payment:',e);
+          pendingIncompletePayments.push(payment);
+        }
+      }
+    }
+
+    const onIncompletePaymentFound = (payment) => {
+      console.log('Incomplete payment found:', payment);
+      if(!payment?.identifier)return;
+      const i=pendingIncompletePayments.findIndex(x=>x?.identifier===payment.identifier);
+      if(i>=0)pendingIncompletePayments[i]=payment;else pendingIncompletePayments.push(payment);
+      if(piAccessToken)flushIncompletePayments().catch(console.error);
+    };
+
+    function closeDrawer(){
+      const drawer = document.getElementById('side-drawer');
+      const overlay = document.getElementById('drawer-overlay');
+      if(drawer) drawer.classList.remove('active');
+      if(overlay) overlay.style.display = 'none';
+    }
+
+    function toggleDrawer(){
+      const drawer = document.getElementById('side-drawer');
+      const overlay = document.getElementById('drawer-overlay');
+      const willOpen = !drawer.classList.contains('active');
+      if(!willOpen){ closeDrawer(); return; }
+      drawer.classList.add('active');
+      overlay.style.display = 'block';
+      loadGlobalStats();
+    }
+
+    function updateHeroStats(){
+      const totalPi = globalDonorStats.reduce((sum, d) => sum + parseFloat(d.total || 0), 0);
+      const heroTotal = document.getElementById('hero-total-pi');
+      const heroCampaigns = document.getElementById('hero-campaigns-count');
+      if(heroTotal) heroTotal.innerText = totalPi.toFixed(2) + " π";
+      if(heroCampaigns) heroCampaigns.innerText = campaigns.length || 0;
+    }
+
+    function updateProfileBadgePreview(total = 0){
+      const badgeEl = document.getElementById('profile-badge');
+      if(!badgeEl) return;
+      const badge = donorBadge(total);
+      badgeEl.className = `donor-badge ${badge.cls}`;
+      badgeEl.innerHTML = `<span class="badge-dot"></span><span>${badge.label}</span>`;
+    }
+
+    async function loadGlobalStats(){
+      const { data: dons } = await _supabase.from('donations').select('username, amount, campaign_id, is_anonymous');
+      const { data: camps } = await _supabase.from('campaigns').select('id, current_amount, target_amount');
+
+      let totalPi = 0;
+      let uniqueDonors = 0;
+      let avg = 0;
+      let latest = '-';
+      let topDonor = '-';
+
+      if(dons){
+        totalPi = dons.reduce((sum, d) => sum + parseFloat(d.amount || 0), 0);
+        const donorNames = [...new Set(dons.map(d => d.username).filter(Boolean))];
+        uniqueDonors = donorNames.length;
+        avg = dons.length ? totalPi / dons.length : 0;
+        const lastDonation = dons[dons.length - 1];
+        latest = lastDonation ? `${parseFloat(lastDonation.amount || 0).toFixed(2)} π` : '-';
+
+        const totals = dons.reduce((acc, curr) => {
+          acc[curr.username] = (acc[curr.username] || 0) + parseFloat(curr.amount || 0);
+          return acc;
+        }, {});
+        const top = Object.entries(totals).sort((a,b) => b[1] - a[1])[0];
+        topDonor = top ? '@' + top[0] : '-';
+
+        document.getElementById('total-pi-stats').innerText = totalPi.toFixed(2) + " π";
+        document.getElementById('stats-donors-count').innerText = uniqueDonors;
+        document.getElementById('stats-average-donation').innerText = avg.toFixed(2) + " π";
+        document.getElementById('stats-last-donation').innerText = latest;
+        document.getElementById('stats-top-donor').innerText = topDonor;
+
+        document.getElementById('all-donors-list').innerHTML = dons.map(d => {
+          const badge = donorBadge(d.amount);
+          return `
+            <div style="background:white;padding:13px;border-radius:17px;display:flex;justify-content:space-between;gap:10px;border:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(15,23,42,.04);">
+              <div>
+                <div style="font-weight:900;color:var(--dark);">@${escapeHtml(d.username || 'user')}</div>
+                <div class="donor-badge ${badge.cls}" style="margin-top:5px;"><span class="badge-dot"></span><span>${badge.label}</span></div>
+              </div>
+              <span style="color:var(--primary);font-weight:900;white-space:nowrap;">${parseFloat(d.amount || 0).toFixed(2)} π</span>
+            </div>
+          `;
+        }).reverse().join('');
+      }
+
+      if(camps){
+        document.getElementById('total-campaigns-stats').innerText = camps.length;
+        const currentTotal = (dons || []).reduce((sum, d) => sum + parseFloat(d.amount || 0), 0);
+        const targetTotal = camps.reduce((sum, c) => sum + parseFloat(c.target_amount || 0), 0);
+        const progress = targetTotal > 0 ? Math.min((currentTotal / targetTotal) * 100, 100) : 0;
+        document.getElementById('stats-progress-text').innerText = progress.toFixed(0) + '%';
+        document.getElementById('stats-progress-fill').style.width = progress + '%';
+      }
+    }
+
+    function showMsg(text){
+      const alertBox = document.getElementById('custom-alert');
+      alertBox.innerText = text;
+      alertBox.style.display = 'block';
+      setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+    }
+
+
+    function campaignStatus(c){
+      if(c.status) return c.status;
+      const current = parseFloat(c.current_amount || 0), target = parseFloat(c.target_amount || 0);
+      return target > 0 && current >= target ? 'funded' : 'active';
+    }
+    function campaignStatusLabel(status){
+      const ar = {active:'نشطة',draft:'مسودة',funded:'مموّلة',in_progress:'قيد التنفيذ',completed:'مكتملة',suspended:'موقوفة'};
+      const en = {active:'Active',draft:'Draft',funded:'Funded',in_progress:'In progress',completed:'Completed',suspended:'Suspended'};
+      return (currentLang === 'ar' ? ar : en)[status] || status;
+    }
+    function setCampaignSearch(v){ campaignSearch=(v||'').trim().toLowerCase(); renderCamps(); }
+    function setStatusFilter(v){ campaignStatusFilter=v; renderCamps(); }
+    function setCampaignSort(v){ campaignSort=v; renderCamps(); }
+    async function fetchCampaignTimeline(id){
+      if(campaignTimelines[id]) return campaignTimelines[id];
+      const {data,error}=await _supabase.from('campaign_updates').select('*').eq('campaign_id',id).order('update_date',{ascending:false});
+      campaignTimelines[id]=error?[]:(data||[]); return campaignTimelines[id];
+    }
+    async function openCampaignDetails(id){
+      const c = campaigns.find(item => item.id == id);
+      if(!c) return;
+
+      const current = parseFloat(c.current_amount || 0);
+      const target = parseFloat(c.target_amount || 0);
+      const progress = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+      const remaining = Math.max(target - current, 0);
+      const safeTitle = escapeHtml(c.title || '');
+      const image = c.image_url || 'https://via.placeholder.com/1200x700?text=Donate+Way';
+      const description = escapeHtml(c.description || c.full_description || t('details_no_description'));
+      const updates = getCampaignUpdates(c);
+      const gallery = parseCampaignGallery(c);
+      const video = videoEmbedUrl(c.video_url || c.video || '');
+      const donors = await getCampaignDonors(id);
+      const timeline = await fetchCampaignTimeline(id);
+      const donorsCount = donors.length || parseInt(c.donors_count || 0) || 0;
+
+      document.getElementById('campaign-detail-content').innerHTML = `
+        <div class="detail-hero">
+          <img class="detail-hero-img" src="${image}" alt="${safeTitle}">
+          <div class="detail-hero-overlay"></div>
+          <div class="detail-hero-content">
+            <div class="detail-chip">${ICONS.category}<span>${categoryLabel(c.category)}</span></div>
+            <h2 class="detail-title">${safeTitle}</h2>
+            <p class="detail-subtitle">${description}</p>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="detail-panel white">
+              <div class="detail-panel-title">${ICONS.details}<span>${t('details_about')}</span></div>
+              <div class="detail-description">${description}</div>
+            </div>
+
+            <div class="detail-panel">
+              <div class="detail-panel-title">${ICONS.updates}<span>${t('updates_title')}</span></div>
+              ${timeline.length ? `<div class="timeline">${timeline.map(item => `<div class="timeline-entry"><strong>${escapeHtml(item.title||'')}</strong><small>${item.update_date ? new Date(item.update_date).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-US') : ''}</small>${item.body?`<p>${escapeHtml(item.body)}</p>`:''}</div>`).join('')}</div>` : updates.map(item => `<div class="update-item">${escapeHtml(item)}</div>`).join('')}
+            </div>
+
+            <div class="detail-panel white">
+              <div class="detail-panel-title">${ICONS.image}<span>${t('details_gallery')}</span></div>
+              ${gallery.length ? `<div class="detail-gallery">${gallery.map(src => `<img src="${escapeHtml(src)}" alt="${safeTitle}" onclick="openImage('${escapeHtml(src)}','${safeTitle}')">`).join('')}</div>` : `<div class="detail-empty">${t('details_no_gallery')}</div>`}
+            </div>
+
+            ${video ? `
+            <div class="detail-panel white">
+              <div class="detail-panel-title">${ICONS.video}<span>${t('details_video')}</span></div>
+              <iframe class="detail-video" src="${escapeHtml(video)}" allowfullscreen loading="lazy"></iframe>
+            </div>` : ''}
+          </div>
+
+          <aside style="display:flex;flex-direction:column;gap:16px;">
+            <div class="detail-panel white">
+              <div class="detail-stats-grid">
+                <div class="detail-stat">
+                  <div class="detail-stat-label">${t('label_raised')}</div>
+                  <div class="detail-stat-value">${current.toFixed(2)} π</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="detail-stat-label">${t('label_goal')}</div>
+                  <div class="detail-stat-value">${target.toFixed(2)} π</div>
+                </div>
+                <div class="detail-stat">
+                  <div class="detail-stat-label">${t('stats_donors')}</div>
+                  <div class="detail-stat-value">${donorsCount}</div>
+                </div>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+              <div class="progress-note"><span>${progress.toFixed(0)}%</span><span>${remaining <= 0 ? t('label_completed') : `${t('label_remaining')}: ${remaining.toFixed(2)} π`}</span></div>
+              <div class="trust-row"><span>${c.is_verified?'✓ '+(currentLang==='ar'?'حملة موثقة':'Verified campaign'):(currentLang==='ar'?'حملة عامة':'Public campaign')}</span>${c.organization_name?`<span class="trust-dot"></span><span>${escapeHtml(c.organization_name)}</span>`:''}${c.location?`<span class="trust-dot"></span><span>${escapeHtml(c.location)}</span>`:''}</div>
+              <label class="anon-row"><input id="detail-anon-${id}" type="checkbox"><span>${currentLang==='ar'?'تبرع بدون إظهار اسمي':'Donate anonymously'}</span></label>
+
+              <div class="quick-amounts">
+                <button class="quick-btn" onclick="setDetailAmount(${id}, 1)">1 π</button>
+                <button class="quick-btn" onclick="setDetailAmount(${id}, 5)">5 π</button>
+                <button class="quick-btn" onclick="setDetailAmount(${id}, 10)">10 π</button>
+              </div>
+              <input type="text" inputmode="decimal" lang="en" dir="ltr" autocomplete="off" id="detail-in-${id}" class="detail-amount-input" placeholder="${t('placeholder_amount')}" oninput="normalizeAmountInput(this)">
+              <div class="detail-actions">
+                <button id="detail-btn-${id}" class="donate-btn" onclick="handleDonateDetail(${id})">${ICONS.donate}<span>${t('btn_donate_now')}</span></button>
+                <button class="share-btn" onclick="shareCampaign(${id}, '${safeTitle}')">${ICONS.share}<span>${t('btn_share')}</span></button>
+                <button class="copy-btn" onclick="copyCampaignLink(${id})">${ICONS.copy}<span>${t('btn_copy')}</span></button>
+              </div>
+              <div class="qr-box"><div id="qr-${id}"></div><div><strong>${currentLang==='ar'?'شارك الحملة عبر QR':'Share with QR'}</strong><div class="receipt-pill">${escapeHtml(campaignUrl(id))}</div></div></div>
+            </div>
+
+            <div class="detail-panel">
+              <div class="detail-panel-title">${ICONS.users}<span>${t('details_donors')}</span></div>
+              <div class="detail-donors-list">
+                ${donors.length ? donors.map(d => `
+                  <div class="detail-donor-item">
+                    <span class="detail-donor-name">${d.is_anonymous ? (currentLang==='ar'?'فاعل خير':'Anonymous') : '@'+escapeHtml(d.username || 'user')}</span>
+                    <span class="detail-donor-amount">${parseFloat(d.amount || 0).toFixed(2)} π</span>
+                  </div>
+                `).join('') : `<div class="detail-empty">${t('details_no_donors')}</div>`}
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      const qrEl=document.getElementById(`qr-${id}`); if(qrEl && window.QRCode) new QRCode(qrEl,{text:campaignUrl(id),width:84,height:84});
+      document.getElementById('campaign-detail-modal').style.display = 'flex';
+      window.location.hash = `campaign-${id}`;
+    }
+
+    function closeCampaignDetails(){
+      document.getElementById('campaign-detail-modal').style.display = 'none';
+    }
+
+    function setDetailAmount(campaignId, amount){
+      const input = document.getElementById(`detail-in-${campaignId}`);
+      if(input) input.value = String(Number(amount));
+    }
+
+    function openImage(url, title){
+      if(!url || url === '' || url === 'null'){
+        showMsg(t('msg_impact_soon'));
+        return;
+      }
+      document.getElementById('modal-img-src').src = url;
+      document.getElementById('modal-title').innerText = t('modal_impact_prefix') + title;
+      document.getElementById('image-modal').style.display = 'flex';
+    }
+
+    function closeImage(){
+      document.getElementById('image-modal').style.display = 'none';
+      document.getElementById('modal-img-src').src = '';
+    }
+
+    async function openProfile(){
+      if(!currentUser) return;
+
+      document.getElementById('prof-avatar').innerText = currentUser.username.charAt(0).toUpperCase();
+      document.getElementById('profile-username').innerText = '@' + currentUser.username;
+      document.getElementById('prof-history').innerHTML = `<div style="text-align:center;padding:20px;color:#888;">${t('btn_connecting')}</div>`;
+      document.getElementById('profile-modal').style.display = 'flex';
+
+      const { data: userDons } = await _supabase.from('donations')
+        .select('*')
+        .eq('username', currentUser.username)
+        .order('id', { ascending:false });
+
+      if(userDons){
+        const totalAmount = userDons.reduce((sum, d) => sum + parseFloat(d.amount || 0), 0);
+        const uniqueCamps = new Set(userDons.map(d => d.campaign_id)).size;
+
+        document.getElementById('prof-total').innerText = totalAmount.toFixed(2) + ' π';
+        document.getElementById('prof-camps').innerText = uniqueCamps;
+        updateProfileBadgePreview(totalAmount);
+
+        const rankIndex = globalDonorStats.findIndex(s => s.username === currentUser.username);
+        document.getElementById('prof-rank').innerText = rankIndex >= 0 ? '#' + (rankIndex + 1) : '-';
+
+        if(userDons.length > 0){
+          document.getElementById('prof-history').innerHTML = userDons.map(d => {
+            const camp = campaigns.find(c => c.id == d.campaign_id);
+            const campTitle = camp ? camp.title : (t('memo_prefix') + d.campaign_id);
+            const st = camp ? campaignStatus(camp) : 'active';
+            return `
+              <div class="history-item">
+                <span class="history-item-title">${escapeHtml(campTitle)} <span class="history-status ${st==='completed'?'completed':''}">${campaignStatusLabel(st)}</span>${camp&&camp.result_image_url?` <button class="quick-btn" style="padding:4px 7px" onclick="openImage('${escapeHtml(camp.result_image_url)}','${escapeHtml(campTitle)}')">${currentLang==='ar'?'شاهد الأثر':'View impact'}</button>`:''}</span>
+                <span class="history-item-amount">+${parseFloat(d.amount || 0).toFixed(2)} π</span>
+              </div>`;
+          }).join('');
+        }else{
+          document.getElementById('prof-history').innerHTML = `<div style="text-align:center;padding:20px;color:#888;">${t('msg_no_donations')}</div>`;
+        }
+      }
+    }
+
+    function closeProfile(){
+      document.getElementById('profile-modal').style.display = 'none';
+    }
+
+    async function loadData(){
+      document.getElementById('main-loader').style.display = 'block';
+      try{
+        const r=await fetch('/api/data',{headers:{'Accept':'application/json'}});
+        const body=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(body.error||'Could not load platform data');
+        campaigns=(body.campaigns||[]).filter(c=>!c.needs_review);
+        globalDonorStats=Array.isArray(body.donorStats)?body.donorStats:[];
+        renderCamps();
+        renderHeroes(globalDonorStats.slice(0,5));
+        updateHeroStats();
+      }catch(e){
+        console.error('Initial data load failed',e);
+        showMsg((currentLang==='ar'?'تعذر تحميل بيانات المنصة: ':'Could not load platform data: ')+String(e.message||e));
+      }finally{document.getElementById('main-loader').style.display='none';}
+      const hashMatch=window.location.hash.match(/campaign-(\d+)/);
+      if(hashMatch){const wanted=campaigns.find(c=>String(c.id)===hashMatch[1]);if(wanted)setTimeout(()=>openCampaignDetails(wanted.id),200);}
+    }
+
+    function renderCamps(){
+      const container = document.getElementById('campaigns-container');
+      if(!container) return;
+
+      let filteredCampaigns = campaigns.filter(c => (currentCategory === 'all' || c.category === currentCategory)
+        && (campaignStatusFilter === 'all' || campaignStatus(c) === campaignStatusFilter)
+        && (!campaignSearch || `${c.title||''} ${c.description||''} ${c.organization_name||''} ${c.location||''}`.toLowerCase().includes(campaignSearch)));
+      if(campaignSort === 'newest') filteredCampaigns.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      if(campaignSort === 'progress') filteredCampaigns.sort((a,b)=>(+b.current_amount/(+b.target_amount||1))-(+a.current_amount/(+a.target_amount||1)));
+      if(campaignSort === 'raised') filteredCampaigns.sort((a,b)=>(+b.current_amount||0)-(+a.current_amount||0));
+
+      if(filteredCampaigns.length === 0){
+        container.innerHTML = `<div class="empty-state">${t('msg_no_campaigns')}</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredCampaigns.map(c => {
+        const current = parseFloat(c.current_amount || 0);
+        const target = parseFloat(c.target_amount || 0);
+        const progress = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+        const remaining = Math.max(target - current, 0);
+        const isComplete = progress >= 100;
+        const updates = getCampaignUpdates(c);
+        const url = campaignUrl(c.id);
+        const safeTitle = escapeHtml(c.title || '');
+        const image = c.image_url || 'https://via.placeholder.com/600x360?text=Donate+Way';
+
+        return `
+          <div class="card" id="campaign-${c.id}">
+            <div class="image-wrap">
+              <img src="${image}" class="campaign-img" alt="${safeTitle}">
+              <div class="image-overlay"></div>
+              <span class="category-chip">${ICONS.category}<span>${categoryLabel(c.category)}</span></span>
+              <div class="campaign-badges">${c.is_verified?`<span class="campaign-badge verified">✓ ${currentLang==='ar'?'موثقة':'Verified'}</span>`:''}${campaignStatus(c)!=='active'?`<span class="campaign-badge status-${campaignStatus(c)}">${campaignStatusLabel(campaignStatus(c))}</span>`:''}</div>
+            </div>
+
+            <h3>${safeTitle}</h3>
+
+            <div class="campaign-meta">
+              <span>${t('label_raised')}: <strong>${current.toFixed(2)} π</strong></span>
+              <span>${t('label_goal')} ${target.toFixed(2)} π</span>
+            </div>
+
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${progress}%"></div>
+            </div>
+
+            <div class="progress-note">
+              <span>${progress.toFixed(0)}%</span>
+              <span>${isComplete ? t('label_completed') : `${t('label_remaining')}: ${remaining.toFixed(2)} π`}</span>
+            </div>
+
+            <div class="campaign-updates">
+              <div class="updates-title">${ICONS.updates}<span>${t('updates_title')}</span></div>
+              ${updates.map(item => `<div class="update-item">${escapeHtml(item)}</div>`).join('')}
+            </div>
+            <div class="trust-row">${c.organization_name?`<span>${escapeHtml(c.organization_name)}</span>`:''}${c.location?`<span class="trust-dot"></span><span>${escapeHtml(c.location)}</span>`:''}</div>
+            <label class="anon-row"><input id="anon-${c.id}" type="checkbox"><span>${currentLang==='ar'?'تبرع بدون إظهار اسمي':'Donate anonymously'}</span></label>
+
+            <div class="quick-amounts">
+              <button class="quick-btn" onclick="setQuickAmount(${c.id}, 1)">1 π</button>
+              <button class="quick-btn" onclick="setQuickAmount(${c.id}, 5)">5 π</button>
+              <button class="quick-btn" onclick="setQuickAmount(${c.id}, 10)">10 π</button>
+            </div>
+
+            <input type="text" inputmode="decimal" lang="en" dir="ltr" autocomplete="off" id="in-${c.id}" class="amount-input" placeholder="${t('placeholder_amount')}" oninput="normalizeAmountInput(this)">
+
+            <div class="btn-group">
+              <button id="btn-${c.id}" class="donate-btn" onclick="handleDonate(${c.id})">${ICONS.donate}<span>${t('btn_donate_now')}</span></button>
+              <button class="details-btn" onclick="openCampaignDetails(${c.id})">${ICONS.details}<span>${t('btn_details')}</span></button>
+              <button class="result-btn" onclick="openImage('${escapeHtml(c.result_image_url || '')}', '${safeTitle}')">${ICONS.image}<span>${t('btn_view_impact')}</span></button>
+              <div class="share-row">
+                <button class="share-btn" onclick="shareCampaign(${c.id}, '${safeTitle}')">${ICONS.share}<span>${t('btn_share')}</span></button>
+                <button class="copy-btn" onclick="copyCampaignLink(${c.id})">${ICONS.copy}<span>${t('btn_copy')}</span></button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderHeroes(heroes){
+      const holder = document.getElementById('heroes-container');
+      if(!holder) return;
+
+      if(!heroes || heroes.length === 0){
+        holder.innerHTML = `<div class="empty-state" style="display:block;">${t('msg_no_donations')}</div>`;
+        return;
+      }
+
+      holder.innerHTML = heroes.map((h, i) => {
+        const badge = donorBadge(h.total);
+        return `
+          <div class="hero-card rank-${i+1}">
+            <div class="rank-tag">${t('rank_label')} ${i+1}</div>
+            <div class="hero-avatar">${escapeHtml((h.username || 'U').charAt(0).toUpperCase())}</div>
+            <div class="hero-name">@${escapeHtml(h.username || 'user')}</div>
+            <div class="hero-amount">${parseFloat(h.total || 0).toFixed(2)} π</div>
+            <div class="donor-badge ${badge.cls}"><span class="badge-dot"></span><span>${badge.label}</span></div>
+          </div>`;
+      }).join('');
+    }
+
+    async function shareCampaign(id, title){
+      const url = campaignUrl(id);
+      const text = `${t('share_text')} ${title}`;
+      if(navigator.share){
+        try{
+          await navigator.share({ title: title || 'Donate Way', text, url });
+        }catch(e){}
+      }else{
+        const message = encodeURIComponent(`${text} ${url}`);
+        window.open(`https://wa.me/?text=${message}`, '_blank');
+      }
+    }
+
+    async function copyCampaignLink(id){
+      const url = campaignUrl(id);
+      try{
+        await navigator.clipboard.writeText(url);
+        showMsg(t('msg_link_copied'));
+      }catch(e){
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showMsg(t('msg_link_copied'));
+      }
+    }
+
+
+    function launchConfetti(){
+      const colors = ['#6d28d9','#8b5cf6','#c026d3','#10b981','#f59e0b','#0ea5e9','#ef4444'];
+      for(let i = 0; i < 110; i++){
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.4 + Math.random() * 2.4) + 's';
+        piece.style.animationDelay = (Math.random() * .45) + 's';
+        piece.style.setProperty('--drift', ((Math.random() * 220) - 110) + 'px');
+        piece.style.opacity = String(.75 + Math.random() * .25);
+        piece.style.width = (7 + Math.random() * 7) + 'px';
+        piece.style.height = (12 + Math.random() * 12) + 'px';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5600);
+      }
+    }
+
+    function showDonationCelebration(amount, campaignTitle, campaignId, isAnonymous=false){
+      const username = currentUser && currentUser.username ? currentUser.username : 'supporter';
+      const cleanAmount = parseFloat(amount || 0).toFixed(2);
+      const cleanCampaign = campaignTitle || 'Donate Way';
+      const url = campaignId ? campaignUrl(campaignId) : window.location.href;
+
+      lastDonationShare = {
+        amount: cleanAmount,
+        campaignTitle: cleanCampaign,
+        url,
+        text: t('celebration_share')
+          .replace('{amount}', cleanAmount)
+          .replace('{campaign}', cleanCampaign)
+      };
+
+      document.getElementById('celebration-title').innerText = t('celebration_title').replace('{username}', isAnonymous ? (currentLang==='ar'?'فاعل خير':'Anonymous donor') : '@' + username);
+      document.getElementById('celebration-message').innerText = t('celebration_message');
+      document.getElementById('celebration-donor').innerText = isAnonymous ? (currentLang==='ar'?'فاعل خير':'Anonymous') : '@' + username;
+      document.getElementById('celebration-amount').innerText = cleanAmount + ' π';
+      document.getElementById('celebration-campaign').innerText = cleanCampaign;
+      document.getElementById('celebration-share-label').innerText = t('celebration_share_btn');
+      document.getElementById('celebration-close-label').innerText = t('celebration_close');
+
+      document.getElementById('celebration-modal').style.display = 'flex';
+      launchConfetti();
+    }
+
+    function closeCelebration(){
+      document.getElementById('celebration-modal').style.display = 'none';
+    }
+
+    async function shareLastDonation(){
+      if(!lastDonationShare) return;
+
+      if(navigator.share){
+        try{
+          await navigator.share({
+            title: 'Donate Way',
+            text: lastDonationShare.text,
+            url: lastDonationShare.url || window.location.href
+          });
+        }catch(e){}
+      }else{
+        const message = encodeURIComponent(lastDonationShare.text + ' ' + (lastDonationShare.url || window.location.href));
+        window.open(`https://wa.me/?text=${message}`, '_blank');
+      }
+    }
+
+    async function login(){
+      const loginButton = document.getElementById('login-button');
+      if(loginButton?.disabled) return;
+      const originalHtml = loginButton?.innerHTML || '';
+      try{
+        if(loginButton){
+          loginButton.disabled = true;
+          loginButton.classList.add('is-loading');
+          loginButton.setAttribute('aria-busy', 'true');
+          loginButton.innerHTML = `<span class="login-spinner" aria-hidden="true"></span><span>${currentLang === 'ar' ? 'جاري تسجيل الدخول...' : 'Signing in...'}</span>`;
+        }
+
+        // Login only asks for identity. Payment permission is requested only when the user donates.
+        // This keeps ordinary sign-in fast and avoids blocking login on the payments permission flow.
+        const auth = await piAuthWithTimeout(['username']);
+        await syncVerifiedPiUser(auth);
+
+        if(loginButton) loginButton.style.display = 'none';
+        document.getElementById('user-pill').style.display = 'flex';
+        document.getElementById('username-display').textContent = currentUser.username;
+      }catch(e){
+        console.error('Pi login failed:', e);
+        const code = String(e?.message || e || '');
+        if(code.includes('PI_AUTH_TIMEOUT')){
+          showMsg(currentLang === 'ar'
+            ? 'انتهت مهلة تسجيل الدخول من Pi. تأكد أن رابط الموقع مضبوط كـ App URL داخل Pi Developer Portal وأنك فتحته من Pi Browser، ثم حاول مرة أخرى.'
+            : 'Pi sign-in timed out. Verify this production URL is configured as the App URL in Pi Developer Portal, open it in Pi Browser, then try again.');
+        }else if(code.includes('PI_SDK_UNAVAILABLE')){
+          showMsg(currentLang === 'ar' ? 'تعذر تحميل Pi SDK. أعد تحميل الصفحة وتأكد من الاتصال.' : 'Pi SDK could not load. Refresh the page and check your connection.');
+        }else if(code.includes('PI_USER_SYNC_TIMEOUT')){
+          showMsg(currentLang === 'ar' ? 'تم تسجيل الدخول في Pi لكن خادم المستخدمين لم يرد. راجع جدول pi_users ومتغيرات Supabase في Vercel.' : 'Pi authenticated, but the user backend timed out. Check pi_users and Supabase environment variables.');
+        }else if(code.includes('pi_users') || code.includes('Could not register Pi user') || code.includes('Could not update Pi user')){
+          showMsg((currentLang === 'ar' ? 'Pi نجح، لكن جدول المستخدمين يحتاج إصلاح: ' : 'Pi succeeded, but the users table needs attention: ') + code.slice(0,180));
+        }else{
+          showMsg((currentLang === 'ar' ? 'تعذر إكمال تسجيل الدخول: ' : 'Could not finish sign-in: ') + code.slice(0,180));
+        }
+      }finally{
+        if(loginButton && !currentUser){
+          loginButton.disabled = false;
+          loginButton.classList.remove('is-loading');
+          loginButton.removeAttribute('aria-busy');
+          loginButton.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    async function recordDonation(){ throw new Error('Direct donation recording is disabled; server completion is required.'); }
+
+    async function handleDonateDetail(id){
+      if(!currentUser) return showMsg(t('msg_login_first'));
+      try{ await ensurePaymentPermission(); }
+      catch(e){
+        console.error('Pi payment permission failed:', e);
+        return showMsg(currentLang === 'ar' ? 'تعذر تفعيل صلاحية الدفع من Pi. حاول مرة أخرى من Pi Browser.' : 'Could not enable Pi payment permission. Try again in Pi Browser.');
+      }
+
+      const btn = document.getElementById(`detail-btn-${id}`);
+      const input = document.getElementById(`detail-in-${id}`);
+      const amt = getDonationAmount(input);
+
+      if(!amt || amt <= 0) return showMsg(t('msg_valid_amount'));
+
+      btn.disabled = true;
+      btn.innerText = t('btn_connecting');
+      document.getElementById('main-loader').style.display = 'block';
+
+      const campTitle = (campaigns.find(c => c.id == id) || {}).title || '';
+      const isAnonymous = !!document.getElementById(`detail-anon-${id}`)?.checked;
+
+      Pi.createPayment({
+        amount: amt,
+        memo: `${t('memo_prefix')}${campTitle}`,
+        metadata: { campaignId: id, isAnonymous }
+      }, {
+        onReadyForServerApproval: (payId) => {
+          postPiPaymentAction('/api/pi-approve',{paymentId:payId,accessToken:piAccessToken}).catch(e=>console.error('Pi approval failed:',e));
+        },
+
+        onReadyForServerCompletion: (payId, tx) => {
+          const payload={paymentId:payId,txid:tx,accessToken:piAccessToken,isAnonymous};
+          postPiPaymentAction('/api/pi-complete',payload).catch(()=>postPiPaymentAction('/api/pi-complete',payload)).then(async (data) => {
+            if(!data.recorded) throw new Error(data?.error || 'Donation was not recorded by the server');
+            btn.disabled = false;
+            btn.innerText = t('btn_done');
+            input.value = '';
+            document.getElementById('main-loader').style.display = 'none';
+            showMsg(t('msg_thanks'));
+            showDonationCelebration(amt, campTitle, id, isAnonymous);
+            afterDonationV3(id, amt, isAnonymous);
+          }).catch(e=>{console.error('Pi completion failed:',e);btn.disabled=false;btn.innerText=t('btn_donate_now');document.getElementById('main-loader').style.display='none';showMsg(t('msg_pay_error'));});
+        },
+
+        onCancel: () => {
+          btn.disabled = false;
+          btn.innerText = t('btn_donate_now');
+          document.getElementById('main-loader').style.display = 'none';
+        },
+
+        onError: (e) => {
+          console.error(e);
+          btn.disabled = false;
+          btn.innerText = t('btn_donate_now');
+          document.getElementById('main-loader').style.display = 'none';
+          showMsg(t('msg_pay_error'));
+        }
+      });
+    }
+
+    async function handleDonate(id){
+      if(!currentUser) return showMsg(t('msg_login_first'));
+      try{ await ensurePaymentPermission(); }
+      catch(e){
+        console.error('Pi payment permission failed:', e);
+        return showMsg(currentLang === 'ar' ? 'تعذر تفعيل صلاحية الدفع من Pi. حاول مرة أخرى من Pi Browser.' : 'Could not enable Pi payment permission. Try again in Pi Browser.');
+      }
+
+      const btn = document.getElementById(`btn-${id}`);
+      const input = document.getElementById(`in-${id}`);
+      const amt = getDonationAmount(input);
+
+      if(!amt || amt <= 0) return showMsg(t('msg_valid_amount'));
+
+      btn.disabled = true;
+      btn.innerText = t('btn_connecting');
+      document.getElementById('main-loader').style.display = 'block';
+
+      const campTitle = (campaigns.find(c => c.id == id) || {}).title || '';
+      const isAnonymous = !!document.getElementById(`anon-${id}`)?.checked;
+
+      Pi.createPayment({
+        amount: amt,
+        memo: `${t('memo_prefix')}${campTitle}`,
+        metadata: { campaignId: id, isAnonymous }
+      }, {
+        onReadyForServerApproval: (payId) => {
+          postPiPaymentAction('/api/pi-approve',{paymentId:payId,accessToken:piAccessToken}).catch(e=>console.error('Pi approval failed:',e));
+        },
+
+        onReadyForServerCompletion: (payId, tx) => {
+          const payload={paymentId:payId,txid:tx,accessToken:piAccessToken,isAnonymous};
+          postPiPaymentAction('/api/pi-complete',payload).catch(()=>postPiPaymentAction('/api/pi-complete',payload)).then(async (data) => {
+            if(!data.recorded) throw new Error(data?.error || 'Donation was not recorded by the server');
+            resetButton(btn, t('btn_done'));
+            showMsg(t('msg_thanks'));
+            showDonationCelebration(amt, campTitle, id, isAnonymous);
+            afterDonationV3(id, amt, isAnonymous);
+          }).catch(e=>{console.error('Pi completion failed:',e);resetButton(btn,t('btn_donate_now'));showMsg(t('msg_pay_error'));});
+        },
+
+        onCancel: () => resetButton(btn, t('btn_donate_now')),
+
+        onError: (e) => {
+          console.error(e);
+          resetButton(btn, t('btn_donate_now'));
+          showMsg(t('msg_pay_error'));
+        }
+      });
+    }
+
+    function resetButton(btn, text){
+      btn.disabled = false;
+      btn.innerText = text;
+      document.getElementById('main-loader').style.display = 'none';
+      if(text === t('btn_done')){
+        const inputId = btn.id.replace('btn-', 'in-');
+        document.getElementById(inputId).value = '';
+      }
+    }
+
+
+
+    /* ===== Donate Way V3 runtime ===== */
+    let dwUrgentOnly=false, dwComments=[], dwLastDonationContext=null, dwNotificationItems=[];
+    const dwStore={
+      get(k,f=[]){try{const v=JSON.parse(localStorage.getItem(k));return v??f}catch(e){return f}},
+      set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+    };
+    function dwUserKey(){return currentUser?.uid || currentUser?.username || 'guest'}
+    function dwFavorites(){return dwStore.get('dw_favorites_'+dwUserKey(),[]).map(String)}
+    function isFavorite(id){return dwFavorites().includes(String(id))}
+    async function toggleFavorite(id,e){if(e){e.stopPropagation();e.preventDefault()}if(!currentUser)return showMsg(t('msg_login_first'));let a=dwFavorites(),sid=String(id);a=a.includes(sid)?a.filter(x=>x!==sid):[...a,sid];dwStore.set('dw_favorites_'+dwUserKey(),a);try{if(a.includes(sid))await _supabase.from('campaign_follows').upsert({pi_user_id:currentUser.uid,username:currentUser.username,campaign_id:id},{onConflict:'pi_user_id,campaign_id'});else await _supabase.from('campaign_follows').delete().eq('pi_user_id',currentUser.uid).eq('campaign_id',id)}catch(err){}renderCamps();if(document.getElementById('campaign-detail-modal').style.display==='flex')openCampaignDetails(id);await buildNotifications();}
+    function deadlineState(c){if(!c?.deadline)return null;const end=new Date(c.deadline).getTime(),now=Date.now(),ms=end-now;return {expired:ms<=0,ms,end};}
+    function formatCountdown(c){const d=deadlineState(c);if(!d)return '';if(d.expired)return currentLang==='ar'?'انتهى الموعد':'Deadline ended';const days=Math.floor(d.ms/86400000),hours=Math.floor((d.ms%86400000)/3600000),mins=Math.floor((d.ms%3600000)/60000);if(currentLang==='ar')return days>0?`متبقي ${days} يوم و ${hours} ساعة`:`متبقي ${hours} ساعة و ${mins} دقيقة`;return days>0?`${days}d ${hours}h left`:`${hours}h ${mins}m left`;}
+    function isUrgent(c){const d=deadlineState(c);return !!(c?.is_urgent || (d && !d.expired && d.ms<=3*86400000));}
+    function parseMilestones(c){let m=c?.milestones||[];if(typeof m==='string'){try{m=JSON.parse(m)}catch(e){m=[]}}return Array.isArray(m)?m:[]}
+    function milestoneHtml(c,compact=false){const m=parseMilestones(c);if(!m.length)return '';const cur=+c.current_amount||0;return `<div class="milestones">${m.map(x=>{const amount=+(x.amount||x.goal||0),done=cur>=amount;return `<div class="milestone ${done?'done':''}"><span class="milestone-lock">${done?'✓':'○'}</span><span class="milestone-copy"><b>${escapeHtml(x.label||x.impact||'Milestone')}</b><small>${done?(currentLang==='ar'?'تم تحقيق المرحلة':'Milestone reached'):(currentLang==='ar'?'المرحلة التالية':'Next impact goal')}</small></span><span class="milestone-amount">${amount.toFixed(0)} π</span></div>`}).join('')}</div>`}
+    function injectUrgentFilter(){}
+    const _dwRenderCamps=renderCamps;
+    renderCamps=function(){_dwRenderCamps();document.querySelectorAll('.card').forEach(card=>{const id=card.id.replace('campaign-',''),c=campaigns.find(x=>String(x.id)===String(id));if(!c)return;if(dwUrgentOnly&&!isUrgent(c)){card.style.display='none';return}const wrap=card.querySelector('.image-wrap');if(wrap&&!wrap.querySelector('.favorite-fab')){const fav=document.createElement('button');fav.className='favorite-fab'+(isFavorite(id)?' active':'');fav.innerHTML=isFavorite(id)?'♥':'♡';fav.title=currentLang==='ar'?'حفظ الحملة':'Follow campaign';fav.onclick=e=>toggleFavorite(id,e);wrap.appendChild(fav)}if(wrap&&isUrgent(c)&&!wrap.querySelector('.urgent-badge')){const u=document.createElement('span');const ds=deadlineState(c);u.className='urgent-badge'+(ds?.expired?' expired':'');u.innerHTML='🚨 '+(formatCountdown(c)||(currentLang==='ar'?'حملة عاجلة':'Urgent'));wrap.appendChild(u)}const ups=card.querySelector('.campaign-updates');if(ups&&parseMilestones(c).length&&!card.querySelector('.milestones'))ups.insertAdjacentHTML('afterend',milestoneHtml(c,true));});};
+    async function fetchApprovedComments(campaignId){try{const {data,error}=await _supabase.from('campaign_comments').select('*').eq('campaign_id',campaignId).eq('status','approved').order('created_at',{ascending:false}).limit(20);return error?[]:(data||[])}catch(e){return []}}
+    const _dwOpenDetails=openCampaignDetails;
+    openCampaignDetails=async function(id){await _dwOpenDetails(id);const c=campaigns.find(x=>String(x.id)===String(id));if(!c)return;const host=document.getElementById('campaign-detail-content');if(!host)return;host.querySelector('#dw-v3-detail-addon')?.remove();const comments=await fetchApprovedComments(id);const add=document.createElement('div');add.id='dw-v3-detail-addon';const d=deadlineState(c);add.innerHTML=`<div class="v3-detail-section"><div class="v3-detail-head"><h3>${currentLang==='ar'?'الأهداف والأثر':'Impact milestones'}</h3><button class="follow-btn ${isFavorite(id)?'active':''}" onclick="toggleFavorite(${id},event)">${isFavorite(id)?'♥':'♡'} ${currentLang==='ar'?(isFavorite(id)?'متابَع':'متابعة الحملة'):(isFavorite(id)?'Following':'Follow')}</button>${currentUser?`<button class="follow-btn" onclick="printDonationCertificate(${id})">★ ${currentLang==='ar'?'الشهادة':'Certificate'}</button>`:''}</div>${d?`<div class="countdown-card"><strong>${isUrgent(c)?'🚨 ':''}${currentLang==='ar'?'موعد انتهاء الحملة':'Campaign deadline'}</strong><span>${formatCountdown(c)}</span></div>`:''}${milestoneHtml(c)||`<div class="detail-empty">${currentLang==='ar'?'لم تتم إضافة مراحل أثر بعد.':'No impact milestones yet.'}</div>`}</div><div class="v3-detail-section"><div class="v3-detail-head"><h3>${currentLang==='ar'?'رسائل الداعمين':'Support messages'}</h3>${currentUser?`<button class="follow-btn" onclick="openSupportPrompt(${id})">+ ${currentLang==='ar'?'أضف رسالة':'Add message'}</button>`:''}</div><div class="support-list">${comments.length?comments.map(x=>`<div class="support-msg"><div class="support-msg-head"><b>${x.is_anonymous?(currentLang==='ar'?'فاعل خير':'Anonymous'):'@'+escapeHtml(x.username||'supporter')}</b><span>${(+x.amount||0).toFixed(2)} π</span></div><p>${escapeHtml(x.message||'')}</p></div>`).join(''):`<div class="detail-empty">${currentLang==='ar'?'لا توجد رسائل منشورة بعد.':'No published messages yet.'}</div>`}</div></div>`;host.appendChild(add);};
+    function openSupportPrompt(campaignId,amount=null,isAnonymous=false){if(!currentUser)return showMsg(t('msg_login_first'));dwLastDonationContext={campaignId,amount,isAnonymous:!!isAnonymous};document.getElementById('support-title').textContent=currentLang==='ar'?'اترك رسالة دعم':'Leave a support message';document.getElementById('support-help').textContent=currentLang==='ar'?'اكتب رسالة قصيرة تظهر بعد مراجعة الإدارة. لا تضع بيانات شخصية.':'Write a short message. It will appear after admin approval; avoid personal information.';document.getElementById('support-message').placeholder=currentLang==='ar'?'رسالة تشجيع حتى 280 حرفًا...':'A short message of support...';document.getElementById('support-submit').textContent=currentLang==='ar'?'إرسال للمراجعة':'Send for review';document.getElementById('support-skip').textContent=currentLang==='ar'?'ليس الآن':'Not now';document.getElementById('support-modal').classList.add('open')}
+    function closeSupportPrompt(){document.getElementById('support-modal').classList.remove('open');document.getElementById('support-message').value=''}
+    async function submitSupportMessage(){const ctx=dwLastDonationContext,msg=document.getElementById('support-message').value.trim();if(!ctx||!msg)return;let amount=ctx.amount;if(!amount){try{const {data}=await _supabase.from('donations').select('amount').eq('username',currentUser.username).eq('campaign_id',ctx.campaignId).order('id',{ascending:false}).limit(1);amount=data?.[0]?.amount||0}catch(e){}}if(!amount)return showMsg(currentLang==='ar'?'الرسائل متاحة للمتبرعين في الحملة.':'Support messages are available to donors.');const payload={campaign_id:ctx.campaignId,pi_user_id:currentUser.uid,username:currentUser.username,amount:+amount||0,message:msg,status:'pending',is_anonymous:!!ctx.isAnonymous};const {error}=await _supabase.from('campaign_comments').insert([payload]);if(error)return showMsg(currentLang==='ar'?'فعّل تحديث قاعدة البيانات V3 أولًا.':'Run the V3 database migration first.');closeSupportPrompt();showMsg(currentLang==='ar'?'تم إرسال رسالتك للمراجعة.':'Your message was sent for review.')}
+    function notificationReadIds(){return new Set(dwStore.get('dw_notif_read_'+dwUserKey(),[]))}
+    function makeNotif(id,type,title,body,campaignId,time){return {id:String(id),type,title,body,campaignId,time:time||new Date().toISOString()}}
+    async function buildNotifications(){if(!currentUser){dwNotificationItems=[];renderNotifications();return}let supported=[];try{const {data}=await _supabase.from('donations').select('campaign_id').eq('username',currentUser.username);supported=(data||[]).map(x=>String(x.campaign_id))}catch(e){}const interest=new Set([...supported,...dwFavorites()]);let items=[];for(const c of campaigns.filter(x=>interest.has(String(x.id)))){const pct=(+c.current_amount||0)/(+c.target_amount||1)*100;if(pct>=100)items.push(makeNotif(`100-${c.id}`,'goal',currentLang==='ar'?'اكتملت الحملة 🎉':'Campaign funded 🎉',c.title,c.id,c.updated_at));else if(pct>=50)items.push(makeNotif(`50-${c.id}`,'goal',currentLang==='ar'?'الحملة وصلت 50%':'Campaign reached 50%',c.title,c.id,c.updated_at));if(c.result_image_url)items.push(makeNotif(`impact-${c.id}`,'impact',currentLang==='ar'?'أثر الحملة متاح':'Campaign impact is available',c.title,c.id,c.updated_at));if(campaignStatus(c)==='completed')items.push(makeNotif(`executed-${c.id}`,'impact',currentLang==='ar'?'تم تنفيذ الحملة ✓':'Campaign execution completed ✓',c.title,c.id,c.updated_at));if(certificateAvailable(c,supported))items.push(makeNotif(`cert-${c.id}`,'cert',currentLang==='ar'?'شهادة التبرع متاحة':'Donation certificate available',c.title,c.id,c.updated_at));const d=deadlineState(c);if(d&&!d.expired&&d.ms<24*3600000)items.push(makeNotif(`deadline-${c.id}-${new Date(c.deadline).toISOString().slice(0,10)}`,'urgent',currentLang==='ar'?'الحملة تقترب من موعدها':'Campaign deadline is near',`${c.title} — ${formatCountdown(c)}`,c.id,c.deadline))}try{const ids=[...interest].map(Number).filter(Boolean);if(ids.length){const {data}=await _supabase.from('campaign_updates').select('*').in('campaign_id',ids).order('created_at',{ascending:false}).limit(40);for(const u of data||[])items.push(makeNotif(`update-${u.id}`,'update',currentLang==='ar'?'تحديث جديد للحملة':'New campaign update',u.title,u.campaign_id,u.created_at))}}catch(e){}dwNotificationItems=items.sort((a,b)=>new Date(b.time||0)-new Date(a.time||0));renderNotifications();}
+    function certificateAvailable(c,supported){return supported.includes(String(c.id))&&(['funded','in_progress','completed'].includes(campaignStatus(c))||(+c.current_amount||0)>0)}
+    function renderNotifications(){const box=document.getElementById('notifications-list'),count=document.getElementById('notification-count');if(!box||!count)return;const read=notificationReadIds(),unread=dwNotificationItems.filter(x=>!read.has(x.id)).length;count.textContent=unread>99?'99+':unread;count.style.display=unread?'inline-flex':'none';document.getElementById('notif-title').textContent=currentLang==='ar'?'الإشعارات':'Notifications';document.getElementById('notif-read-all').textContent=currentLang==='ar'?'قراءة الكل':'Mark all read';box.innerHTML=dwNotificationItems.length?dwNotificationItems.map(n=>`<div class="notif-item ${read.has(n.id)?'':'unread'}" onclick="openNotification('${escapeHtml(n.id)}',${n.campaignId||'null'})"><span class="notif-icon">${({goal:'%',impact:'✓',cert:'★',update:'↻',urgent:'!'}[n.type]||'•')}</span><div><b>${escapeHtml(n.title)}</b><p>${escapeHtml(n.body)}</p><span class="notif-time">${n.time?new Date(n.time).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-US'):''}</span></div></div>`).join(''):`<div class="notif-empty">${currentLang==='ar'?'لا توجد إشعارات جديدة. تابع حملة ليصلك جديدها.':'No notifications yet. Follow a campaign to receive updates.'}</div>`}
+    function toggleNotifications(e){e?.stopPropagation();if(!currentUser)return showMsg(t('msg_login_first'));document.getElementById('notifications-panel').classList.toggle('open')}
+    function markAllNotificationsRead(){dwStore.set('dw_notif_read_'+dwUserKey(),dwNotificationItems.map(x=>x.id));renderNotifications()}
+    function openNotification(id,campaignId){const a=notificationReadIds();a.add(id);dwStore.set('dw_notif_read_'+dwUserKey(),[...a]);renderNotifications();document.getElementById('notifications-panel').classList.remove('open');if(campaignId)openCampaignDetails(campaignId)}
+    document.addEventListener('click',()=>document.getElementById('notifications-panel')?.classList.remove('open'));
+    async function openTransparency(){document.getElementById('transparency-modal').classList.add('open');document.getElementById('transparency-title').textContent=currentLang==='ar'?'مركز الشفافية':'Transparency Center';const el=document.getElementById('transparency-content');el.innerHTML='<div class="detail-empty">Loading...</div>';let dons=[];try{const {data}=await _supabase.from('donations').select('*');dons=data||[]}catch(e){}const total=dons.reduce((a,d)=>a+(+d.amount||0),0),completed=campaigns.filter(c=>campaignStatus(c)==='completed').length,executed=campaigns.filter(c=>c.result_image_url||campaignStatus(c)==='completed').length,success=campaigns.length?Math.round((campaigns.filter(c=>['funded','in_progress','completed'].includes(campaignStatus(c))).length/campaigns.length)*100):0;const months={};dons.forEach(d=>{const dt=new Date(d.created_at||Date.now()),k=dt.toLocaleDateString(currentLang==='ar'?'ar-EG':'en-US',{year:'numeric',month:'short'});months[k]=(months[k]||0)+(+d.amount||0)});const vals=Object.entries(months).slice(-6),mx=Math.max(1,...vals.map(x=>x[1]));const evidence=campaigns.filter(c=>c.result_image_url).slice(0,9);el.innerHTML=`<div class="transparency-grid"><div class="trans-stat"><strong>${total.toFixed(2)} π</strong><span>${currentLang==='ar'?'إجمالي التبرعات':'Total raised'}</span></div><div class="trans-stat"><strong>${executed}</strong><span>${currentLang==='ar'?'حملات لها إثبات أثر':'Campaigns with impact evidence'}</span></div><div class="trans-stat"><strong>${completed}</strong><span>${currentLang==='ar'?'حملات مكتملة':'Completed campaigns'}</span></div><div class="trans-stat"><strong>${success}%</strong><span>${currentLang==='ar'?'نسبة الوصول للتمويل/التنفيذ':'Funding / execution rate'}</span></div></div><h3 style="margin:20px 0 8px">${currentLang==='ar'?'التقرير الشهري':'Monthly report'}</h3><div class="monthly-bars">${vals.length?vals.map(([m,v])=>`<div class="month-row"><span>${escapeHtml(m)}</span><div class="month-track"><div class="month-fill" style="width:${v/mx*100}%"></div></div><b>${v.toFixed(1)} π</b></div>`).join(''):`<div class="detail-empty">—</div>`}</div><h3 style="margin:20px 0 8px">${currentLang==='ar'?'إثباتات التنفيذ والأثر':'Execution & impact evidence'}</h3><div class="evidence-grid">${evidence.length?evidence.map(c=>`<div class="evidence-card" onclick="openImage('${escapeHtml(c.result_image_url)}','${escapeHtml(c.title)}');closeTransparency()" style="cursor:pointer"><img src="${escapeHtml(c.result_image_url)}"><div>${escapeHtml(c.title)}</div></div>`).join(''):`<div class="detail-empty">${currentLang==='ar'?'سيتم نشر الإثباتات هنا عند اكتمال الحملات.':'Evidence will appear here as campaigns are completed.'}</div>`}</div>`}
+    function closeTransparency(){document.getElementById('transparency-modal').classList.remove('open')}
+    async function printDonationCertificate(campaignId){
+      if(!currentUser) return showMsg(t('msg_login_first'));
+      if(!piAccessToken){
+        try{const auth=await piAuthWithTimeout(['username']);await syncVerifiedPiUser(auth)}catch(e){}
+      }
+      if(!piAccessToken) return showMsg(currentLang==='ar'?'سجل الدخول بحساب Pi أولاً لإنشاء الشهادة.':'Please sign in with Pi before generating your certificate.');
+      showMsg(currentLang==='ar'?'جاري تجهيز ملف PDF الآمن...':'Preparing your secure PDF certificate...');
+      try{
+        const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({op:'certificate_link',campaignId:Number(campaignId),accessToken:piAccessToken})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok||!j.url) throw new Error(j.error||'Could not create the certificate download link');
+        const url=new URL(j.url,window.location.origin).href;
+        let opened=false;
+        // Pi Browser can block Blob/anchor downloads. Opening a normal HTTPS attachment URL in
+        // the device browser is the Pi SDK-supported path and lets Android/iOS handle the PDF file.
+        if(window.Pi&&typeof window.Pi.openUrlInSystemBrowser==='function'){
+          try{await window.Pi.openUrlInSystemBrowser(url);opened=true}catch(e){console.warn('Pi system-browser open failed:',e)}
+        }
+        if(!opened){
+          const w=window.open(url,'_blank','noopener,noreferrer');
+          if(!w) window.location.href=url;
+        }
+        showMsg(currentLang==='ar'?'تم فتح تحميل شهادة PDF. إذا لم يبدأ التنزيل، استخدم زر التنزيل في المتصفح.':'Your PDF certificate download has been opened. If it does not download automatically, use the browser download button.');
+      }catch(e){
+        console.error('Certificate download error:',e);
+        showMsg(currentLang==='ar'?'تعذر تحميل الشهادة. حاول مرة أخرى بعد التأكد من تسجيل الدخول.':'Could not download the certificate. Please sign in and try again.');
+      }
+    }
+
+    function earnedBadges(userDons){const unique=new Set(userDons.map(d=>String(d.campaign_id))).size,total=userDons.reduce((a,d)=>a+(+d.amount||0),0),completedSupported=new Set(userDons.filter(d=>{const c=campaigns.find(x=>String(x.id)===String(d.campaign_id));return c&&['funded','completed'].includes(campaignStatus(c))}).map(d=>d.campaign_id)).size;const months=new Set(userDons.map(d=>new Date(d.created_at||Date.now()).toISOString().slice(0,7))).size;return [{icon:'🌱',en:'First Donation',ar:'أول تبرع',ok:userDons.length>=1},{icon:'🤝',en:'Supported 5 Campaigns',ar:'دعم 5 حملات',ok:unique>=5},{icon:'📅',en:'Monthly Supporter',ar:'داعم مستمر',ok:months>=2},{icon:'🏁',en:'Helped Complete a Campaign',ar:'ساهم في إكمال حملة',ok:completedSupported>=1},{icon:'💜',en:'Impact Supporter',ar:'داعم للأثر',ok:total>=50}]}
+    const _dwOpenProfile=openProfile;
+    openProfile=async function(){await _dwOpenProfile();if(!currentUser)return;let userDons=[];try{const {data}=await _supabase.from('donations').select('*').eq('username',currentUser.username).order('id',{ascending:false});userDons=data||[]}catch(e){}const hide=!!dwStore.get('dw_hide_badges_'+dwUserKey(),false),badges=earnedBadges(userDons),favs=dwFavorites().map(id=>campaigns.find(c=>String(c.id)===id)).filter(Boolean);const box=document.getElementById('profile-v3');if(box)box.innerHTML=`<h3 style="margin:0 0 9px;text-align:center">${currentLang==='ar'?'الإنجازات':'Achievements'}</h3><div class="badge-grid" style="${hide?'display:none':''}">${badges.map(b=>`<span class="achievement ${b.ok?'earned':''}">${b.icon} ${escapeHtml(currentLang==='ar'?b.ar:b.en)}</span>`).join('')}</div><label class="privacy-row"><span>${currentLang==='ar'?'إخفاء الإنجازات من ملفي':'Hide achievements from my profile'}</span><input type="checkbox" ${hide?'checked':''} onchange="toggleBadgePrivacy(this.checked)"></label><h3 style="margin:15px 0 8px;text-align:center">${currentLang==='ar'?'الحملات التي أتابعها':'Following'}</h3><div class="favorites-list">${favs.length?favs.map(c=>`<div class="favorite-row"><span>♥ ${escapeHtml(c.title)}</span><button onclick="closeProfile();openCampaignDetails(${c.id})">${currentLang==='ar'?'فتح':'Open'}</button></div>`).join(''):`<div class="detail-empty">${currentLang==='ar'?'لم تتابع أي حملة بعد.':'You are not following any campaigns yet.'}</div>`}</div>`}
+    function toggleBadgePrivacy(v){dwStore.set('dw_hide_badges_'+dwUserKey(),!!v);openProfile()}
+    function maybeCelebrateMilestones(before,campaignId,amount){const c=campaigns.find(x=>String(x.id)===String(campaignId));if(!c)return;const after=(+c.current_amount||0)+(+amount||0);const hit=parseMilestones(c).filter(m=>(+m.amount||0)>before&&(+m.amount||0)<=after).sort((a,b)=>(+a.amount)-(+b.amount)).pop();if(hit){const el=document.getElementById('milestone-toast');el.textContent='🎯 '+(currentLang==='ar'?`تم تحقيق مرحلة: ${hit.label||hit.impact||hit.amount+'π'}`:`Milestone reached: ${hit.label||hit.impact||hit.amount+'π'}`);el.classList.add('show');launchConfetti();setTimeout(()=>el.classList.remove('show'),4200)}}
+    const _dwLogin=login;login=async function(){await _dwLogin();if(currentUser){const mount=document.getElementById('notif-mount'),root=document.getElementById('notifications-root');if(mount&&root){mount.appendChild(root);root.style.display='inline-flex'}await hydrateFollows();await buildNotifications();renderCamps()}}
+    async function hydrateFollows(){if(!currentUser)return;try{const {data,error}=await _supabase.from('campaign_follows').select('campaign_id').eq('pi_user_id',currentUser.uid);if(!error&&data?.length)dwStore.set('dw_favorites_'+dwUserKey(),[...new Set([...dwFavorites(),...data.map(x=>String(x.campaign_id))])])}catch(e){}}
+    const _dwLoadData=loadData;loadData=async function(){await _dwLoadData();campaigns=campaigns.filter(c=>!c.needs_review);injectUrgentFilter();if(currentUser){await hydrateFollows();await buildNotifications()}renderCamps()};
+    function afterDonationV3(id,amt,isAnonymous=false){const c=campaigns.find(x=>String(x.id)===String(id));maybeCelebrateMilestones(+c?.current_amount||0,id,amt);dwLastDonationContext={campaignId:id,amount:amt,isAnonymous:!!isAnonymous};setTimeout(()=>openSupportPrompt(id,amt,isAnonymous),900);setTimeout(buildNotifications,1200)}
+
+    document.addEventListener('keydown', (event) => {
+      if(event.key === 'Escape') closeDrawer();
+    });
+    setInterval(()=>{if(campaigns.some(c=>c.deadline))renderCamps()},60000);
+
+    window.onload = () => {
+      initPiSdk();
+      applyLanguage();
+      Promise.allSettled([loadData(), restorePiSession()]);
+    };
+  </script>
+</body>
+</html>
