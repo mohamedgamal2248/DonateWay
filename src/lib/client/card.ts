@@ -49,7 +49,7 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = font(96, 800);
-  ctx.fillText("DonateWay.", W / 2, 170);
+  ctx.fillText("DonateWay", W / 2, 170);
 
   ctx.fillStyle = "#c7e7e4";
   ctx.font = font(44, 600);
