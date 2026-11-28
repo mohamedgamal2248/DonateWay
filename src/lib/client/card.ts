@@ -37,25 +37,25 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
   ctx.textAlign = "center";
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0d1b1e");
-  bg.addColorStop(1, "#13292d");
+  bg.addColorStop(0, "#68418c");
+  bg.addColorStop(1, "#43275f");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W - 100, 120, 0, W - 100, 120, 600);
-  glow.addColorStop(0, "rgba(198,244,50,0.28)");
-  glow.addColorStop(1, "rgba(198,244,50,0)");
+  glow.addColorStop(0, "rgba(255,255,255,0.22)");
+  glow.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#c6f432";
+  ctx.fillStyle = "#ffffff";
   ctx.font = font(96, 800);
   ctx.fillText("DonateWay.", W / 2, 170);
 
-  ctx.fillStyle = "#9fb4b8";
+  ctx.fillStyle = "#d9c6ee";
   ctx.font = font(44, 600);
   ctx.fillText(spec.kicker, W / 2, 330);
 
-  ctx.fillStyle = "#c6f432";
+  ctx.fillStyle = "#ffffff";
   let size = 150;
   ctx.font = font(size, 800);
   while (ctx.measureText(spec.big).width > W - 140 && size > 56) {
@@ -66,7 +66,7 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
 
   let y = 680;
   if (spec.sub) {
-    ctx.fillStyle = "#e8f1f2";
+    ctx.fillStyle = "#ffffff";
     ctx.font = font(54, 700);
     for (const line of wrap(ctx, spec.sub, W - 200).slice(0, 3)) {
       ctx.fillText(line, W / 2, y);
@@ -75,7 +75,7 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
   }
   y += 30;
   ctx.font = font(42, 600);
-  ctx.fillStyle = "#9fb4b8";
+  ctx.fillStyle = "#d9c6ee";
   for (const r of (spec.rows ?? []).slice(0, 3)) {
     ctx.fillText(r, W / 2, y);
     y += 66;
@@ -83,10 +83,10 @@ export async function drawCard(spec: CardSpec): Promise<Blob> {
 
   ctx.fillStyle = "rgba(255,255,255,0.08)";
   ctx.fillRect(80, H - 250, W - 160, 2);
-  ctx.fillStyle = "#e8f1f2";
+  ctx.fillStyle = "#ffffff";
   ctx.font = font(44, 700);
   ctx.fillText(spec.footer, W / 2, H - 170);
-  ctx.fillStyle = "#c6f432";
+  ctx.fillStyle = "#ffffff";
   ctx.font = font(38, 600);
   ctx.direction = "ltr";
   ctx.fillText(spec.url, W / 2, H - 100);

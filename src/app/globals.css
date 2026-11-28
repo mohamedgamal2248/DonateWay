@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
-/* DonateWay · design system "Nabd": dark-first, lime for action, violet for proof of spending. */
+/* DonateWay · white + purple (matches the Pi logo): white surfaces, purple for action, lighter violet for proof of spending. */
 :root {
-  color-scheme: dark;
-  --bg: #0d1b1e;
-  --surface: #152a2e;
-  --surface-2: #1b3237;
-  --ink: #eef3f1;
-  --muted: #9aaba5;
-  --line: #23393e;
-  --brand: #c6f432; /* lime: donate, numbers, active states (always with dark text) */
-  --brand-ink: #0d1b1e;
-  --brand-soft: #24371a;
-  --gold: #67e8f9; /* cyan: proof of spend, released funds, badges (Pi's purple/gold are reserved) */
-  --gold-soft: #10343b;
-  --danger: #ff6b57;
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f1fb;
+  --surface-2: #ece3f6;
+  --ink: #2a1840;
+  --muted: #6e6283;
+  --line: #e2d6ef;
+  --line-strong: #cdbae0;
+  --brand: #68418c; /* purple: donate, numbers, active states (always with white text) */
+  --brand-ink: #ffffff;
+  --brand-soft: #eadcf7;
+  --gold: #8a5cc2; /* light violet: proof of spend, released funds, badges */
+  --gold-soft: #f1e8fb;
+  --danger: #d93f2b;
   --radius-card: 20px;
   --radius-control: 16px;
 }
@@ -84,7 +85,7 @@ body {
   .btn-ghost {
     background: var(--surface-2);
     color: var(--ink);
-    border: 1px solid #2e474d;
+    border: 1px solid var(--line-strong);
   }
   .btn-gold {
     background: var(--gold);
@@ -95,7 +96,7 @@ body {
     width: 100%;
     min-height: 48px;
     background: var(--surface-2);
-    border: 1px solid #2e474d;
+    border: 1px solid var(--line-strong);
     border-radius: 14px;
     padding: 0.7rem 0.85rem;
     color: var(--ink);
