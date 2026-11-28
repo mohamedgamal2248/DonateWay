@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
-/* DonateWay · white + purple (matches the Pi logo): white surfaces, purple for action, lighter violet for proof of spending. */
+/* DonateWay · white + teal: white surfaces, teal for action, blue-teal for proof of spending. */
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --surface: #f6f1fb;
-  --surface-2: #ece3f6;
-  --ink: #2a1840;
-  --muted: #6e6283;
-  --line: #e2d6ef;
-  --line-strong: #cdbae0;
-  --brand: #68418c; /* purple: donate, numbers, active states (always with white text) */
+  --surface: #f0f9f8;
+  --surface-2: #e0f1ef;
+  --ink: #0f2a2a;
+  --muted: #587170;
+  --line: #d3e6e4;
+  --line-strong: #b4d3cf;
+  --brand: #0f766e; /* teal: donate, numbers, active states (always with white text) */
   --brand-ink: #ffffff;
-  --brand-soft: #eadcf7;
-  --gold: #8a5cc2; /* light violet: proof of spend, released funds, badges */
-  --gold-soft: #f1e8fb;
+  --brand-soft: #d5f0ec;
+  --gold: #0b7a96; /* blue-teal: proof of spend, released funds, badges */
+  --gold-soft: #e1f3f8;
   --danger: #d93f2b;
   --radius-card: 20px;
   --radius-control: 16px;
