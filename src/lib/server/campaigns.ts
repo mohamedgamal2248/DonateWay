@@ -1,7 +1,6 @@
 import "server-only";
 import { db, must } from "./db";
 import { activeMatch } from "./matching";
-import { needFundInfo, syncNeedStatuses } from "./need";
 import { wantsEnglish } from "./network";
 
 export const CATEGORIES = ["health", "education", "food", "water", "emergency", "orphans", "mosque", "debts", "other"] as const;
@@ -66,7 +65,6 @@ function shape(c: CampaignRow, s?: { raised: number; donors: number; released: n
 }
 
 export async function listCampaigns(opts: { category?: string; q?: string; sort?: string; statuses?: string[]; zakat?: boolean; ids?: string[] }) {
-  await syncNeedStatuses();
   let query = db()
     .from("dw_campaigns")
     .select(LIST_COLS)
@@ -98,8 +96,7 @@ export async function listCampaigns(opts: { category?: string; q?: string; sort?
   return list;
 }
 
-export async function getCampaign(id: string, viewerUid?: string, includeHidden = false, viewerIsAdmin = includeHidden) {
-  await syncNeedStatuses();
+export async function getCampaign(id: string, viewerUid?: string, includeHidden = false) {
   const c = must(await db().from("dw_campaigns").select("*").eq("id", id).maybeSingle()) as CampaignRow | null;
   if (!c) return null;
   if (!PUBLIC_STATUSES.includes(c.status) && !includeHidden) return null;
@@ -136,7 +133,6 @@ export async function getCampaign(id: string, viewerUid?: string, includeHidden 
     ...shape(c, stats.get(id), includeHidden),
     following: !!follow.data,
     match: await activeMatch(id),
-    need: c.kind === "need" ? await needFundInfo(id, viewerUid, viewerIsAdmin) : null,
     updates: (updates.data ?? []).map((u) => ({ ...u, amount_spent: u.amount_spent == null ? null : Number(u.amount_spent) })),
     recentDonors,
   };

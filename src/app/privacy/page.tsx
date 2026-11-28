@@ -1,4 +1,3 @@
-import { NeedPrivacyItem } from "@/components/NeedPrivacyItem";
 
 export const metadata = { title: "Privacy Policy · DonateWay" };
 
@@ -26,7 +25,6 @@ export default function Privacy() {
         </li>
         <li>Campaigns you follow, campaigns you report, fundraising pages you create, giving points and streaks, and the date you started your zakat year.</li>
         <li>Your invite code and who invited you, to credit ambassadors.</li>
-        <NeedPrivacyItem />
         <li>On your device only: your language, last gift amount and sign-in consent. We do not use cookies or advertising trackers. We count visits with cookie-free Vercel Web Analytics.</li>
       </ul>
       <p>We do not receive your wallet passphrase, email address, phone number, contacts or location.</p>
