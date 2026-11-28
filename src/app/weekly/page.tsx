@@ -4,10 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useLang } from "@/lib/client/i18n";
 import { usePi } from "@/lib/client/pi";
-import { ownAddress, periodsFor, subApi, subscriptionFor, waitForTx } from "@/lib/client/subs";
+import { APPROVE_PERIODS, ownAddress, runTx, subApi, subscriptionFor } from "@/lib/client/subs";
 
 type Plan = { id: string; service_id: string; amount: number; period_secs: number; label: string | null; campaign_id: string | null };
-type Mine = { id: string; plan_id: string; sub_id: string; auto_renew: boolean; status: "active" | "cancelled" | "ended"; last_end_ts: number };
+type Mine = { id: string; plan_id: string; sub_id: string; auto_renew: boolean; status: "active" | "cancelled" | "ended"; last_end_ts: number; remaining: number };
 
 const ADDRESS = /^G[A-Z2-7]{55}$/;
 
@@ -55,16 +55,9 @@ export default function WeeklyPage() {
       if (!ADDRESS.test(addr)) return setMsg({ ok: false, text: t("weekly_address_needed") });
       if (!user) await signIn();
       const sub = subApi();
-      // The subscription contract is shared by every app on Testnet. When another subscription lands between Pi's
-      // simulation and the ledger, the transaction traps (footprint mismatch) and nothing is charged: just try again.
-      let submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
       setMsg({ ok: true, text: t("weekly_working") });
-      let status = await waitForTx(submitted.hash);
-      for (let attempt = 2; attempt <= 3 && status === "FAILED"; attempt++) {
-        setMsg({ ok: true, text: t("weekly_retry", { n: String(attempt) }) });
-        submitted = await sub.subscribe(addr, plan.service_id, true, periodsFor(plan.period_secs));
-        status = await waitForTx(submitted.hash);
-      }
+      const submitted = await runTx(() => sub.subscribe(addr, plan.service_id, true, APPROVE_PERIODS), (n) => setMsg({ ok: true, text: t("weekly_retry", { n: String(n) }) }));
+      const status = submitted.status;
       if (status === "FAILED") throw new Error("failed");
       if (status === "PENDING") return setMsg({ ok: false, text: t("weekly_pending") });
       const mineOnChain = subscriptionFor(await sub.getSubscriberSubscriptions(addr), plan.service_id);
@@ -83,11 +76,29 @@ export default function WeeklyPage() {
     setMsg(null);
     setBusy(s.id);
     try {
-      const submitted = await subApi().cancel(address.trim(), s.sub_id);
-      const status = await waitForTx(submitted.hash);
+      const submitted = await runTx(() => subApi().cancel(address.trim(), s.sub_id), (n) => setMsg({ ok: true, text: t("weekly_retry", { n: String(n) }) }));
+      const status = submitted.status;
       if (status === "FAILED") throw new Error("failed");
       if (status === "PENDING") return setMsg({ ok: false, text: t("weekly_pending") });
       await api(`/api/subscriptions/${s.id}/cancel`, { method: "POST" });
+      await load();
+    } catch {
+      setMsg({ ok: false, text: t("weekly_failed") });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  // Adds 4 more approved weeks to a running subscription (the donor signs it in their wallet).
+  async function renew(s: Mine) {
+    setMsg(null);
+    setBusy(s.id);
+    try {
+      const done = await runTx(() => subApi().extendSubscription(address.trim(), s.sub_id, APPROVE_PERIODS), (n) => setMsg({ ok: true, text: t("weekly_retry", { n: String(n) }) }));
+      if (done.status === "FAILED") throw new Error("failed");
+      if (done.status === "PENDING") return setMsg({ ok: false, text: t("weekly_pending") });
+      await api(`/api/subscriptions/${s.id}/extended`, { method: "POST", body: JSON.stringify({ txHash: done.hash }) });
+      setMsg({ ok: true, text: t("weekly_renewed") });
       await load();
     } catch {
       setMsg({ ok: false, text: t("weekly_failed") });
@@ -107,6 +118,7 @@ export default function WeeklyPage() {
         </h1>
         <p className="text-sm text-muted">{t("weekly_sub")}</p>
         <p className="text-xs text-muted">{t("weekly_net")}</p>
+        <p className="text-xs text-muted">{t("weekly_renew_note")}</p>
       </section>
 
       {noSdk && <p className="card p-4 text-sm text-muted">{t("weekly_need_pi")}</p>}
@@ -143,11 +155,17 @@ export default function WeeklyPage() {
                   <b className="num">{p ? t("weekly_per", { amount: String(p.amount) }) : "—"}</b>
                   <div className="text-xs text-muted">{t(s.status === "active" ? "weekly_active" : s.status === "cancelled" ? "weekly_cancelled" : "weekly_ended")}</div>
                   {s.status === "active" && <div className="text-xs text-muted">{t("weekly_next")}: {date(s.last_end_ts)}</div>}
+                  {s.status === "active" && <div className={`text-xs ${s.remaining <= 1 ? "text-danger" : "text-muted"}`}>{t("weekly_remaining", { n: String(s.remaining) })}</div>}
                 </div>
                 {s.status === "active" && (
-                  <button className="btn btn-ghost" disabled={!!busy} onClick={() => cancel(s)}>
-                    {busy === s.id ? t("processing") : t("weekly_cancel")}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button className={`btn ${s.remaining <= 2 ? "btn-primary" : "btn-ghost"}`} disabled={!!busy} onClick={() => renew(s)}>
+                      {busy === s.id ? t("processing") : t("weekly_renew")}
+                    </button>
+                    <button className="btn btn-ghost" disabled={!!busy} onClick={() => cancel(s)}>
+                      {t("weekly_cancel")}
+                    </button>
+                  </div>
                 )}
               </div>
             );

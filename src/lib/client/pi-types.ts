@@ -21,6 +21,7 @@ export type PiSubscription = { sub_id: string; subscriber: string; service_id: s
 export type PiSubscriptionApi = {
   subscribe: (subscriber: string, serviceId: string, autoRenew: boolean, periods: string) => Promise<PiTxSubmitted>;
   cancel: (subscriber: string, subscriptionId: string) => Promise<PiTxSubmitted>;
+  extendSubscription: (subscriber: string, subscriptionId: string, periods: string) => Promise<PiTxSubmitted>;
   registerService: (merchant: string, name: string, price: string, periodSeconds: string, trialPeriodSeconds: string, approvePeriods: string) => Promise<PiTxSubmitted>;
   process: (merchant: string, serviceId: string, offset: number | string, limit: number | string, options?: { mode: "simulate" | "submit" }) => Promise<PiTxSubmitted | { charged: number; failed: number; skipped: number; total: number }>;
   getMerchantServices: (merchant: string) => Promise<PiService[]>;

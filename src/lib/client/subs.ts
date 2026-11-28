@@ -12,8 +12,21 @@ export const subApi = (): PiSubscriptionApi => {
 
 export const stroops = (pi: number) => String(Math.round(pi * ONE_PI));
 
-// How many renewals one approval can cover: "just under 180 days" divided by the period (25 for weekly).
-export const periodsFor = (periodSecs: number) => String(Math.max(1, Math.floor((180 * 86400 - 1) / periodSecs)));
+// Each approval covers 4 weeks; the donor renews it about once a month (extendSubscription adds 4 more).
+export const APPROVE_PERIODS = "4";
+
+// Sends a wallet transaction and waits for the result. The subscription contract is shared by every app on Testnet; when
+// another subscription lands between Pi's simulation and the ledger the transaction traps (nothing is charged): retry it.
+export async function runTx(send: () => Promise<{ hash: string }>, onRetry?: (attempt: number) => void) {
+  let tx = await send();
+  let status = await waitForTx(tx.hash);
+  for (let attempt = 2; attempt <= 3 && status === "FAILED"; attempt++) {
+    onRetry?.(attempt);
+    tx = await send();
+    status = await waitForTx(tx.hash);
+  }
+  return { hash: tx.hash, status };
+}
 
 // A submit resolves when the transaction is sent, not confirmed: poll until Pi says SUCCESS or FAILED.
 export async function waitForTx(hash: string): Promise<"SUCCESS" | "FAILED" | "PENDING"> {

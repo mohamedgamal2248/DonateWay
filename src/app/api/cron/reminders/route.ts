@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { env } from "@/lib/server/env";
 import { handler, HttpError, json } from "@/lib/server/http";
 import { notify, type PiNotification } from "@/lib/server/pi";
+import { subscriptionReminders } from "@/lib/server/subscriptions";
 import { currentSeason, hijri } from "@/lib/server/season";
 import { dailyStreak, weekIndex } from "@/lib/server/streak";
 
@@ -35,6 +36,9 @@ export const GET = handler(async (request) => {
     }
   }
   if (reminded.length) await db().from("dw_users").update({ hawl_reminded_at: today }).in("pi_uid", reminded);
+
+  // Weekly giving: tell donors whose 4-week approval is about to run out to renew it.
+  out.push(...(await subscriptionReminders()));
 
   // Streak nudge on Thursday (the week ends Friday): donors who gave last week but not yet this week.
   if (new Date().getUTCDay() === 4) {
